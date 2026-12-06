@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Physics Vault">
-<title>Physics Vault — Mohit Agarwal Sir</title>
+<meta name="apple-mobile-web-app-title" content="Kaccāna">
+<title>Kaccāna — Clarification &amp; Insight</title>
 <style>
   :root {
     --bg: #09090b;
     --surface: #111114;
     --surface-2: #18181c;
-    --surface-hover: #202026;
+    --surface-hover: #222228;
     --border: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.14);
     --text: #fafafa;
@@ -22,12 +22,15 @@
     --accent: #6366f1;
     --accent-soft: rgba(99, 102, 241, 0.16);
     --accent-text: #a5b4fc;
+    --maroon: #6b0f1a;
+    --gold: #d4a137;
     --done: #10b981;
+    --done-soft: rgba(16, 185, 129, 0.12);
     --star: #fbbf24;
     --danger: #ef4444;
     --radius: 14px;
-    --header-h: 53px;
-    --player-h: 320px;
+    --header-h: 52px;
+    --player-h: 280px;
   }
 
   * {
@@ -43,10 +46,12 @@
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     padding-bottom: env(safe-area-inset-bottom, 24px);
+    overflow-x: hidden;
   }
 
   body.fs-lock,
   body.modal-open,
+  body.drawer-open,
   body.vault-locked {
     overflow: hidden !important;
   }
@@ -64,7 +69,7 @@
     position: fixed;
     inset: 0;
     z-index: 300;
-    background: radial-gradient(circle at top, rgba(30, 27, 75, 0.65) 0%, rgba(9, 9, 11, 0.96) 72%);
+    background: radial-gradient(circle at top, rgba(45, 12, 20, 0.55) 0%, rgba(9, 9, 11, 0.97) 72%);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     display: flex;
@@ -79,55 +84,53 @@
 
   .api-gate-card {
     width: 100%;
-    max-width: 420px;
+    max-width: 400px;
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: 20px;
-    padding: 22px 20px;
+    border-radius: 22px;
+    padding: 24px 20px 18px 20px;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 16px;
   }
 
-  .api-gate-header {
+  .api-gate-brand {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
+    text-align: center;
+    gap: 8px;
   }
 
-  .api-gate-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+  .kaccana-emblem-lg {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: #f7f4ef;
+    border: 1px solid rgba(212, 161, 55, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
-    flex-shrink: 0;
-    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    padding: 7px;
   }
 
   .api-gate-title {
     margin: 0;
-    font-size: 1.08rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.55rem;
     font-weight: 700;
     color: var(--text);
-    line-height: 1.25;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
   }
 
   .api-gate-sub {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-  }
-
-  .api-gate-desc {
-    margin: 0;
-    font-size: 0.83rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    font-weight: 500;
   }
 
   .api-gate-note {
@@ -138,16 +141,24 @@
     border-radius: 10px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
     line-height: 1.4;
   }
 
-  /* Pinned Top Header */
+  .api-gate-footer {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Clean Pinned Top Header */
   header {
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 60;
     background: rgba(9, 9, 11, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -157,158 +168,110 @@
   .header-inner {
     max-width: 1420px;
     margin: 0 auto;
-    padding: 9px 10px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 10px;
+    min-height: 50px;
   }
 
   @media (min-width: 600px) {
     .header-inner {
-      padding: 11px 18px;
-      gap: 14px;
+      padding: 10px 18px;
     }
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* Animated 3-Line Hamburger Button */
+  .hamburger-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4.5px;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .hamburger-btn:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  .hamburger-line {
+    width: 19px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, width 0.22s ease;
+    transform-origin: center;
+  }
+
+  .hamburger-btn.open .hamburger-line:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+
+  .hamburger-btn.open .hamburger-line:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .hamburger-btn.open .hamburger-line:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     min-width: 0;
-    flex: 1;
   }
 
   .brand-mark {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
-    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: #f7f4ef;
+    border: 1px solid rgba(212, 161, 55, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    padding: 3.5px;
     flex-shrink: 0;
-    box-shadow: 0 3px 12px rgba(99, 102, 241, 0.35);
   }
 
-  .brand-titles {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  h1 {
+  .brand-title {
     margin: 0;
-    font-size: 0.9rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.01em;
     color: var(--text);
-    line-height: 1.2;
+    line-height: 1.1;
     white-space: nowrap;
-  }
-
-  @media (min-width: 400px) {
-    h1 { font-size: 0.95rem; }
-  }
-
-  .brand-sub {
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    line-height: 1.25;
-    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .header-right {
     display: flex;
     align-items: center;
-    gap: 5px;
     flex-shrink: 0;
-  }
-
-  @media (min-width: 600px) {
-    .header-right { gap: 10px; }
-  }
-
-  .stat-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .stat-pct { display: none; }
-  @media (min-width: 520px) { .stat-pct { display: inline; } }
-
-  .stat-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--done);
-    flex-shrink: 0;
-  }
-
-  .sync-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 30px;
-    padding: 0 9px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.73rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-
-  .sync-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-    border-color: rgba(255, 255, 255, 0.25);
-  }
-
-  .sync-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .sync-label-text { display: none; }
-  @media (min-width: 440px) { .sync-label-text { display: inline; } }
-
-  .lock-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    color: var(--text-secondary);
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .lock-btn:hover {
-    background: rgba(239, 68, 68, 0.14);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #fca5a5;
   }
 
   /* Account / Avatar Header Button */
@@ -317,30 +280,34 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
-    padding: 0 9px;
+    height: 32px;
+    padding: 0 12px;
     border-radius: 999px;
-    background: var(--accent-soft);
-    border: 1px solid rgba(99, 102, 241, 0.42);
-    color: var(--accent-text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
     font-family: inherit;
-    font-size: 0.73rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease, transform 0.1s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   }
 
-  .account-btn:hover { background: rgba(99, 102, 241, 0.26); }
+  .account-btn:hover {
+    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
   .account-btn:active { transform: scale(0.96); }
 
   .account-btn.signed-in {
     padding: 0;
-    width: 31px;
-    height: 31px;
+    width: 33px;
+    height: 33px;
     border-radius: 50%;
     background: var(--surface-2);
-    border: 1.5px solid rgba(99, 102, 241, 0.7);
+    border: 1.5px solid var(--gold);
     justify-content: center;
   }
 
@@ -375,18 +342,168 @@
 
   .cloud-badge-dot.syncing { background: var(--star); }
 
-  /* Slim Top Progress Hairline */
-  .top-progress-track {
-    width: 100%;
-    height: 2.5px;
-    background: rgba(255, 255, 255, 0.05);
+  /* Slide-Out Navigation Drawer */
+  .nav-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
   }
 
-  .top-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #6366f1, #10b981);
-    transition: width 0.35s ease;
+  .nav-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 160;
+    width: min(310px, 84vw);
+    background: var(--surface);
+    border-right: 1px solid var(--border-strong);
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-102%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+
+  .nav-drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .drawer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .drawer-section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 0 8px 6px 8px;
+  }
+
+  .subject-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .subject-menu-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 10px 12px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .subject-menu-item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .subject-menu-item.active {
+    background: var(--accent-soft);
+    border-color: rgba(99, 102, 241, 0.42);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .subject-active-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .drawer-actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .drawer-action-btn {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .drawer-action-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  .drawer-action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .drawer-action-btn.danger-action {
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+
+  .drawer-action-btn.danger-action:hover {
+    background: rgba(239, 68, 68, 0.12);
   }
 
   /* Main Layout Grid */
@@ -401,7 +518,7 @@
   @media (min-width: 960px) {
     .main-grid {
       grid-template-columns: 1.6fr 1fr;
-      padding: 20px 18px;
+      padding: 18px 18px;
       gap: 20px;
       align-items: start;
     }
@@ -413,14 +530,14 @@
   /* Sticky Player Column */
   .player-col {
     position: sticky;
-    top: var(--header-h, 53px);
+    top: var(--header-h, 52px);
     z-index: 35;
     background: var(--bg);
   }
 
   @media (min-width: 960px) {
     .player-col {
-      top: calc(var(--header-h, 53px) + 16px);
+      top: calc(var(--header-h, 52px) + 16px);
       background: transparent;
     }
     .main-grid.theater .player-col {
@@ -502,18 +619,14 @@
   }
 
   .player-stage.is-fullscreen.controls-visible .fs-top-bar,
-  .player-stage.is-fullscreen.paused .fs-top-bar,
-  .player-stage.is-fullscreen:hover .fs-top-bar,
-  .player-stage:fullscreen.controls-visible .fs-top-bar,
-  .player-stage:fullscreen.paused .fs-top-bar,
-  .player-stage:fullscreen:hover .fs-top-bar {
+  .player-stage:fullscreen.controls-visible .fs-top-bar {
     opacity: 1;
     pointer-events: auto;
   }
 
   .fs-collapse-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 0;
     background: rgba(255, 255, 255, 0.14);
@@ -528,7 +641,7 @@
   .fs-collapse-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
   .fs-video-title {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #fff;
     white-space: nowrap;
@@ -536,27 +649,27 @@
     text-overflow: ellipsis;
   }
 
-  /* Gesture Layer */
+  /* Gesture Layer (Covers Full Video Stage for Clean Screenshot Toggle) */
   .gesture-layer {
     position: absolute;
-    inset: 0 0 54px 0;
+    inset: 0;
     z-index: 12;
     cursor: pointer;
     touch-action: manipulation;
   }
 
-  /* YouTube-Style Center Play Button */
+  /* Frameless Clean White Play Button */
   .center-play-btn {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.94);
+    transform: translate(-50%, -50%) scale(0.95);
     z-index: 15;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
+    width: 64px;
+    height: 64px;
+    border-radius: 0;
     border: none;
-    background: rgba(0, 0, 0, 0.48);
+    background: transparent;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -565,21 +678,19 @@
     touch-action: manipulation;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.16s ease, transform 0.14s ease, background 0.14s ease;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.72));
+    transition: opacity 0.16s ease, transform 0.14s ease;
   }
 
   .center-play-btn:hover {
-    background: rgba(0, 0, 0, 0.68);
-    transform: translate(-50%, -50%) scale(1.04);
+    transform: translate(-50%, -50%) scale(1.07);
   }
 
   .center-play-btn:active {
-    background: rgba(0, 0, 0, 0.75);
     transform: translate(-50%, -50%) scale(0.92);
   }
 
-  .player-stage.has-video.paused.controls-visible:not(.overlay-open) .center-play-btn,
-  .player-stage.has-video.paused:hover:not(.overlay-open) .center-play-btn {
+  .player-stage.has-video.paused.controls-visible:not(.overlay-open) .center-play-btn {
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1);
@@ -588,7 +699,7 @@
   /* Subtle Skip / Speed / Resume Toast */
   .stage-toast {
     position: absolute;
-    top: 14%;
+    top: 12%;
     left: 50%;
     transform: translate(-50%, 0) scale(0.95);
     z-index: 25;
@@ -597,9 +708,9 @@
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #fff;
-    padding: 6px 14px;
+    padding: 5px 13px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     pointer-events: none;
     opacity: 0;
@@ -621,16 +732,16 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 20px;
+    gap: 8px;
+    padding: 18px;
     text-align: center;
     background: radial-gradient(circle at center, #141419 0%, #09090b 100%);
     color: var(--text-secondary);
   }
 
   .spinner {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border: 2.5px solid rgba(255, 255, 255, 0.14);
     border-top-color: var(--accent);
     border-radius: 50%;
@@ -650,8 +761,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 18px;
+    gap: 8px;
+    padding: 16px;
     text-align: center;
   }
 
@@ -665,37 +776,48 @@
     bottom: 0;
     z-index: 20;
     background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.52) 68%, transparent 100%);
-    padding: 18px 10px 7px 10px;
+    padding: 16px 10px 6px 10px;
     display: none;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.18s ease;
   }
 
   .player-stage.is-fullscreen .yt-controls,
   .player-stage:fullscreen .yt-controls,
   .player-stage:-webkit-full-screen .yt-controls {
-    padding: 24px max(16px, env(safe-area-inset-right, 16px)) max(12px, env(safe-area-inset-bottom, 12px)) max(16px, env(safe-area-inset-left, 16px));
-    gap: 8px;
+    padding: 22px max(16px, env(safe-area-inset-right, 16px)) max(12px, env(safe-area-inset-bottom, 12px)) max(16px, env(safe-area-inset-left, 16px));
+    gap: 7px;
   }
 
   .player-stage.has-video:not(.overlay-open) .yt-controls {
     display: flex;
   }
 
-  .player-stage.has-video:not(.overlay-open).controls-visible .yt-controls,
-  .player-stage.has-video:not(.overlay-open):hover .yt-controls {
+  .player-stage.has-video:not(.overlay-open).controls-visible .yt-controls {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .player-stage.has-video:not(.overlay-open):hover .yt-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .player-stage.has-video.paused:hover:not(.overlay-open) .center-play-btn {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
   }
 
   /* Seek Bar */
   .seek-wrap {
     position: relative;
     width: 100%;
-    height: 18px;
+    height: 16px;
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -736,8 +858,8 @@
     position: absolute;
     top: 50%;
     left: 0%;
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     background: #ffffff;
     border-radius: 50%;
     transform: translate(-50%, -50%);
@@ -782,8 +904,8 @@
     background: transparent;
     border: 0;
     color: #f4f4f5;
-    width: 31px;
-    height: 31px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border-radius: 50%;
     display: inline-flex;
@@ -802,24 +924,24 @@
   .svg-btn:active { transform: scale(0.9); }
 
   .svg-btn svg {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
   }
 
   .player-stage.is-fullscreen .svg-btn,
   .player-stage:fullscreen .svg-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .player-stage.is-fullscreen .svg-btn svg,
   .player-stage:fullscreen .svg-btn svg {
-    width: 25px;
-    height: 25px;
+    width: 24px;
+    height: 24px;
   }
 
   .time-text {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 500;
     color: #e4e4e7;
     font-variant-numeric: tabular-nums;
@@ -830,11 +952,11 @@
 
   .player-stage.is-fullscreen .time-text,
   .player-stage:fullscreen .time-text {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     margin-left: 6px;
   }
 
-  /* YouTube Mobile Settings & Speed Bottom Sheet */
+  /* Settings & Speed Bottom Sheet */
   .yt-sheet-backdrop {
     position: absolute;
     inset: 0;
@@ -885,7 +1007,7 @@
     border-radius: 10px;
     color: #0f0f0f;
     font-family: inherit;
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 500;
     cursor: pointer;
   }
@@ -903,7 +1025,7 @@
     align-items: center;
     gap: 4px;
     color: #606060;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .yt-speed-view {
@@ -917,7 +1039,7 @@
   .yt-speed-view.active { display: flex; }
 
   .yt-speed-readout {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: #0f0f0f;
     font-variant-numeric: tabular-nums;
@@ -933,13 +1055,13 @@
   }
 
   .yt-circle-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 0;
     background: #f2f2f2;
     color: #0f0f0f;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 500;
     display: inline-flex;
     align-items: center;
@@ -998,13 +1120,13 @@
 
   .yt-speed-pill {
     width: 100%;
-    height: 34px;
+    height: 32px;
     border-radius: 999px;
     border: 0;
     background: #f2f2f2;
     color: #0f0f0f;
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1015,30 +1137,30 @@
   }
 
   .yt-pill-sub {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: #606060;
     font-weight: 500;
     line-height: 1;
   }
 
-  /* Lecture Info & Action Bar Below Player */
+  /* Compact Lecture Title & Mini Action Bar Below Player */
   .player-details {
-    padding: 9px 12px 10px 12px;
+    padding: 8px 12px 9px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   @media (min-width: 960px) {
     .player-details {
-      padding: 12px 14px 14px 14px;
-      gap: 11px;
+      padding: 11px 14px 12px 14px;
+      gap: 8px;
     }
   }
 
   .now-playing {
     font-weight: 600;
-    font-size: 0.94rem;
+    font-size: 0.88rem;
     color: var(--text);
     line-height: 1.3;
     letter-spacing: -0.01em;
@@ -1049,109 +1171,95 @@
 
   @media (min-width: 960px) {
     .now-playing {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       white-space: normal;
     }
   }
 
-  .controls-strip {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  @media (min-width: 960px) {
-    .controls-strip {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-  }
-
-  .toggle-group {
+  .mini-controls-bar {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
   }
 
-  .switch-label {
+  .mini-toggles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mini-check-btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.82rem;
-    font-weight: 500;
+    gap: 5px;
+    background: transparent;
+    border: 0;
+    padding: 2px 4px;
     color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
     cursor: pointer;
     user-select: none;
+    transition: color 0.15s ease;
   }
 
-  .switch {
-    position: relative;
-    width: 34px;
-    height: 19px;
-    display: inline-block;
-    flex-shrink: 0;
+  .mini-check-btn:hover { color: var(--text); }
+  .mini-check-btn.active { color: var(--text); }
+
+  .mini-check-icon {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: color 0.15s ease;
   }
 
-  .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
+  .mini-check-btn.active .mini-check-icon {
+    color: var(--accent-text);
   }
 
-  .slider {
-    position: absolute;
-    inset: 0;
-    background: #27272a;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    transition: 0.2s;
+  .mini-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  .slider::before {
-    content: "";
-    position: absolute;
-    width: 13px;
-    height: 13px;
-    left: 2px;
-    bottom: 2px;
-    background: #d4d4d8;
-    border-radius: 50%;
-    transition: 0.2s;
+  .mini-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: 0;
+    padding: 3px 6px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
   }
 
-  .switch input:checked + .slider {
-    background: var(--accent);
-    border-color: var(--accent);
+  .mini-nav-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
   }
 
-  .switch input:checked + .slider::before {
-    transform: translateX(15px);
-    background: #ffffff;
-  }
+  .mini-nav-btn:active { transform: scale(0.95); }
 
-  .action-pills {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-  }
+  .theater-btn { display: none; }
+  @media (min-width: 960px) { .theater-btn { display: inline-flex; } }
 
-  @media (min-width: 960px) {
-    .action-pills {
-      display: flex;
-      width: auto;
-      gap: 8px;
-    }
-  }
-
+  /* Generic Pill Buttons (Modals & Overlays) */
   .pill-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 34px;
+    height: 36px;
     padding: 0 14px;
     border-radius: 10px;
     background: var(--surface-2);
@@ -1165,19 +1273,12 @@
     white-space: nowrap;
   }
 
-  @media (min-width: 960px) {
-    .pill-btn {
-      height: 38px;
-      font-size: 0.84rem;
-    }
-  }
-
-  .pill-btn:hover {
+  .pill-btn:hover:not(:disabled) {
     background: var(--surface-hover);
     border-color: rgba(255, 255, 255, 0.24);
   }
 
-  .pill-btn:active { transform: scale(0.98); }
+  .pill-btn:active:not(:disabled) { transform: scale(0.98); }
 
   .pill-btn:disabled {
     opacity: 0.6;
@@ -1198,138 +1299,139 @@
     color: #fca5a5;
   }
 
-  .theater-btn { display: none; }
-  @media (min-width: 960px) { .theater-btn { display: inline-flex; } }
+  .pill-btn.danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.2);
+  }
 
-  /* Playlist Column */
+  /* Clean Bottom Playlist Column */
   .list-col {
     padding: 0 12px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
   }
 
   @media (min-width: 960px) {
     .list-col {
       padding: 0;
-      gap: 12px;
+      gap: 10px;
     }
   }
 
-  /* Pinned Filter & Search Wrapper */
-  .filters-sticky-wrap {
+  /* Sticky Search Box */
+  .search-sticky-wrap {
     position: sticky;
-    top: calc(var(--header-h, 53px) + var(--player-h, 320px));
+    top: calc(var(--header-h, 52px) + var(--player-h, 280px));
     z-index: 25;
     background: var(--bg);
-    padding: 8px 0 6px 0;
+    padding: 10px 0 6px 0;
   }
 
   @media (min-width: 960px) {
-    .filters-sticky-wrap {
+    .search-sticky-wrap {
       position: sticky;
-      top: calc(var(--header-h, 53px) + 16px);
+      top: calc(var(--header-h, 52px) + 16px);
       padding: 0;
     }
   }
 
-  .filters-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 9px;
+  .search-box-shell {
     display: flex;
-    flex-direction: column;
-    gap: 7px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 10px;
+    height: 40px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s ease;
   }
 
-  @media (min-width: 960px) {
-    .filters-card {
-      padding: 12px;
-      gap: 10px;
-      box-shadow: none;
-    }
+  .search-box-shell:focus-within {
+    border-color: var(--accent);
   }
 
-  .select-wrap { position: relative; }
+  .search-icon {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
 
-  select, input[type="text"], input[type="password"] {
+  .search-box-shell input[type="text"] {
+    flex: 1;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 0;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    min-width: 0;
+  }
+
+  .search-box-shell input[type="text"]:focus {
+    outline: none;
+  }
+
+  .star-filter-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .star-filter-toggle:hover {
+    background: var(--surface-2);
+    color: var(--text-secondary);
+  }
+
+  .star-filter-toggle.active {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: var(--star);
+  }
+
+  input[type="text"], input[type="password"] {
     width: 100%;
-    height: 38px;
+    height: 40px;
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border-strong);
     padding: 0 12px;
     border-radius: 10px;
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 500;
     transition: border-color 0.15s ease;
   }
 
-  @media (min-width: 960px) {
-    select, input[type="text"], input[type="password"] {
-      height: 42px;
-      padding: 0 13px;
-      font-size: 0.88rem;
-    }
-  }
-
-  select:focus, input[type="text"]:focus, input[type="password"]:focus {
+  input[type="text"]:focus, input[type="password"]:focus {
     outline: none;
     border-color: var(--accent);
   }
 
-  .tab-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    background: var(--bg);
-    padding: 3px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-  }
-
-  .tab-btn {
-    height: 29px;
-    background: transparent;
-    border: 0;
-    color: var(--text-secondary);
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  @media (min-width: 960px) {
-    .tab-btn {
-      height: 32px;
-      font-size: 0.82rem;
-    }
-  }
-
-  .tab-btn.active {
-    background: var(--surface-2);
-    color: var(--text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  }
-
+  /* Premium Lecture Cards */
   .lecture-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding-top: 2px;
+    gap: 7px;
   }
 
   @media (min-width: 960px) {
     .lecture-list {
-      max-height: calc(100vh - 240px);
+      max-height: calc(100vh - 150px);
       overflow-y: auto;
       padding-right: 4px;
-      padding-top: 0;
     }
     .main-grid.theater .lecture-list {
       max-height: 55vh;
@@ -1339,14 +1441,14 @@
   .lecture-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 54px;
+    gap: 11px;
+    min-height: 52px;
     background: var(--surface);
-    padding: 11px 13px;
+    padding: 10px 12px;
     border-radius: 12px;
     border: 1px solid var(--border);
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
   }
 
   .lecture-item:hover {
@@ -1355,30 +1457,40 @@
   }
 
   .lecture-item.active {
-    border-color: rgba(99, 102, 241, 0.55);
-    background: linear-gradient(90deg, rgba(99, 102, 241, 0.14) 0%, var(--surface) 100%);
+    border-color: rgba(99, 102, 241, 0.6);
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.16) 0%, var(--surface) 100%);
+  }
+
+  /* Visual Watched State (No Text Label Needed) */
+  .lecture-item.watched {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(17, 17, 20, 0.72) 100%);
+    border-color: rgba(16, 185, 129, 0.22);
   }
 
   .lecture-item.watched .title {
-    text-decoration: line-through;
-    color: var(--muted);
+    color: var(--text-secondary);
   }
 
-  .check-wrap {
-    display: flex;
+  .watch-status-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: transparent;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    padding: 0;
+    cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
-  input[type="checkbox"].watch-cb {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--done);
-    cursor: pointer;
-    margin: 0;
+  .lecture-item.watched .watch-status-btn {
+    background: var(--done);
+    border-color: var(--done);
+    color: #042f2e;
   }
 
   .title-wrap {
@@ -1387,7 +1499,7 @@
   }
 
   .title {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
     color: var(--text);
     word-break: break-word;
@@ -1398,12 +1510,12 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin-top: 4px;
-    padding: 2px 7px;
+    margin-top: 3px;
+    padding: 1.5px 7px;
     border-radius: 6px;
     background: rgba(99, 102, 241, 0.16);
     color: var(--accent-text);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -1412,9 +1524,9 @@
     background: transparent;
     border: 0;
     color: var(--muted);
-    font-size: 1.2rem;
-    width: 34px;
-    height: 34px;
+    font-size: 1.15rem;
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1428,21 +1540,21 @@
   .star-btn:hover { background: var(--surface-hover); }
 
   .status-msg {
-    padding: 28px 16px;
+    padding: 26px 16px;
     text-align: center;
     color: var(--text-secondary);
     background: var(--surface);
     border-radius: var(--radius);
     border: 1px solid var(--border);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   /* Account & Profile Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 120;
-    background: rgba(0, 0, 0, 0.72);
+    z-index: 180;
+    background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: none;
@@ -1455,14 +1567,14 @@
 
   .modal-card {
     width: 100%;
-    max-width: 420px;
+    max-width: 430px;
     max-height: 90dvh;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 18px;
     padding: 18px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -1477,7 +1589,7 @@
 
   .modal-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: var(--text);
   }
@@ -1493,7 +1605,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 
   .modal-close:hover {
@@ -1559,6 +1671,99 @@
     display: inline-flex;
   }
 
+  /* Profile Study Stats Grid */
+  .stats-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stats-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .kpi-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-val.done-c { color: var(--done); }
+  .kpi-val.rem-c { color: var(--accent-text); }
+  .kpi-val.star-c { color: var(--star); }
+
+  .kpi-lbl {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .subject-stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+  }
+
+  .sub-stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sub-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+
+  .sub-stat-name {
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sub-stat-num {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .sub-stat-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .sub-stat-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--done));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
   /* Avatar Picker */
   .avatar-section {
     display: flex;
@@ -1577,11 +1782,11 @@
   }
 
   .avatar-preview-circle {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid var(--accent);
+    border: 2px solid var(--gold);
     background: var(--bg);
     flex-shrink: 0;
     display: flex;
@@ -1604,14 +1809,14 @@
   }
 
   .mini-pill {
-    height: 30px;
+    height: 29px;
     padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -1644,8 +1849,8 @@
 
   .avatar-choice:hover { transform: scale(1.06); }
   .avatar-choice.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 161, 55, 0.35);
   }
 
   .avatar-choice svg {
@@ -1679,20 +1884,30 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
+    padding: 11px;
     border-radius: 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
 
   .sync-status-line {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 2px;
   }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--done);
+    flex-shrink: 0;
+  }
+
+  .stat-dot.syncing { background: var(--star); }
 </style>
 </head>
 <body class="vault-locked">
@@ -1700,28 +1915,29 @@
 <!-- Full-Screen Session API Key Gate -->
 <div class="api-gate-backdrop" id="apiGateBackdrop" role="dialog" aria-modal="true" aria-labelledby="apiGateTitle">
   <div class="api-gate-card">
-    <div class="api-gate-header">
-      <div class="api-gate-icon" aria-hidden="true">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    <div class="api-gate-brand">
+      <div class="kaccana-emblem-lg" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <!-- Maroon Bodhi/Study Leaf (Left) -->
+          <path d="M51 12 C34 26 20 42 22 61 C23 73 32 80 43 79 L48 58 L35 51 L49 54 L51 42 L38 35 L51 39 Z" fill="#6b0f1a"/>
+          <!-- Golden Quill / Feather (Right) -->
+          <path d="M84 16 C66 24 54 39 51 58 L64 53 L50 62 L49 74 C63 75 74 66 77 52 L69 51 L78 48 C81 37 83 26 84 16 Z" fill="#c9972c"/>
+          <!-- Fountain Pen Nib Stem -->
+          <path d="M47 64 L52 65 L45 90 L41 85 Z" fill="#6b0f1a"/>
+          <circle cx="46.5" cy="76" r="1.8" fill="#f7f4ef"/>
         </svg>
       </div>
       <div>
-        <h2 class="api-gate-title" id="apiGateTitle">Physics Vault Access</h2>
-        <div class="api-gate-sub">Mohit Agarwal Sir • Private Portal</div>
+        <h2 class="api-gate-title" id="apiGateTitle">Kaccāna</h2>
+        <div class="api-gate-sub">Clarification &amp; Insight</div>
       </div>
     </div>
 
-    <p class="api-gate-desc">
-      Enter the authorized <strong>Google Drive API Key</strong> to unlock the lecture index, video streams, and cloud progress sync.
-    </p>
-
     <div class="field-group">
-      <label class="field-label" for="apiKeyInput">Google Drive API Key</label>
+      <label class="field-label" for="apiKeyInput">Enter the Key</label>
       <div class="pw-wrap">
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false">
-        <button class="pw-eye" id="toggleApiKeyVisBtn" type="button" aria-label="Show or hide API key">
+        <button class="pw-eye" id="toggleApiKeyVisBtn" type="button" aria-label="Show or hide key">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
@@ -1736,7 +1952,7 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
       </svg>
-      <span id="unlockVaultBtnText">Unlock Physics Vault</span>
+      <span id="unlockVaultBtnText">Unlock Kaccāna</span>
     </button>
 
     <div class="api-gate-note">
@@ -1745,50 +1961,38 @@
         <line x1="12" y1="16" x2="12" y2="12"/>
         <line x1="12" y1="8" x2="12.01" y2="8"/>
       </svg>
-      <span>For security, your key is kept in <strong>session memory only</strong> and will be cleared automatically when you close this browser.</span>
+      <span>For security, your key is kept in <strong>session memory only</strong> and clears automatically when you close this browser.</span>
     </div>
+
+    <div class="api-gate-footer">© Kaccāna 2026 • All Rights Reserved</div>
   </div>
 </div>
 
+<!-- Clean Top Header -->
 <header id="siteHeader">
   <div class="header-inner">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
-        </svg>
-      </div>
-      <div class="brand-titles">
-        <h1>Physics Vault</h1>
-        <span class="brand-sub">Mohit Agarwal Sir</span>
+    <div class="header-left">
+      <button class="hamburger-btn" id="menuToggleBtn" type="button" aria-label="Open menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <path d="M51 12 C34 26 20 42 22 61 C23 73 32 80 43 79 L48 58 L35 51 L49 54 L51 42 L38 35 L51 39 Z" fill="#6b0f1a"/>
+            <path d="M84 16 C66 24 54 39 51 58 L64 53 L50 62 L49 74 C63 75 74 66 77 52 L69 51 L78 48 C81 37 83 26 84 16 Z" fill="#c9972c"/>
+            <path d="M47 64 L52 65 L45 90 L41 85 Z" fill="#6b0f1a"/>
+            <circle cx="46.5" cy="76" r="1.8" fill="#f7f4ef"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">Kaccāna</h1>
       </div>
     </div>
 
     <div class="header-right">
-      <div class="stat-pill" title="Completed lectures">
-        <span class="stat-dot"></span>
-        <span id="progressCount">0/0</span><span class="stat-pct" id="progressPct">&nbsp;(0%)</span>
-      </div>
-
-      <button class="sync-btn" id="syncBtn" title="Refresh lecture list from Drive">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"/>
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-        </svg>
-        <span class="sync-label-text" id="syncBtnLabel">Sync</span>
-      </button>
-
-      <button class="lock-btn" id="lockVaultBtn" type="button" title="Lock Vault & Clear Session API Key" aria-label="Lock Vault">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      </button>
-
-      <button class="account-btn" id="accountBtn" type="button" title="Account & Cloud Progress Sync">
+      <button class="account-btn" id="accountBtn" type="button" title="Account &amp; Profile">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
@@ -1797,10 +2001,55 @@
       </button>
     </div>
   </div>
-  <div class="top-progress-track">
-    <div class="top-progress-fill" id="progressFill"></div>
-  </div>
 </header>
+
+<!-- Animated Slide-Out Menu Drawer (Subjects + Sync + Lock) -->
+<div class="nav-drawer-backdrop" id="navDrawerBackdrop"></div>
+<aside class="nav-drawer" id="navDrawer" aria-label="Navigation Menu">
+  <div class="drawer-header">
+    <div class="drawer-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <path d="M51 12 C34 26 20 42 22 61 C23 73 32 80 43 79 L48 58 L35 51 L49 54 L51 42 L38 35 L51 39 Z" fill="#6b0f1a"/>
+          <path d="M84 16 C66 24 54 39 51 58 L64 53 L50 62 L49 74 C63 75 74 66 77 52 L69 51 L78 48 C81 37 83 26 84 16 Z" fill="#c9972c"/>
+          <path d="M47 64 L52 65 L45 90 L41 85 Z" fill="#6b0f1a"/>
+          <circle cx="46.5" cy="76" r="1.8" fill="#f7f4ef"/>
+        </svg>
+      </div>
+      <div>
+        <div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:var(--text);">Kaccāna</div>
+        <div style="font-size:0.7rem;color:var(--gold);">Clarification &amp; Insight</div>
+      </div>
+    </div>
+    <button class="modal-close" id="closeDrawerBtn" type="button" aria-label="Close menu">✕</button>
+  </div>
+
+  <div class="drawer-body">
+    <div>
+      <div class="drawer-section-label">Subjects &amp; Folders</div>
+      <div class="subject-menu-list" id="subjectMenuList"></div>
+    </div>
+
+    <div class="drawer-actions-list">
+      <div class="drawer-section-label" style="padding-bottom:2px;">Vault Controls</div>
+      <button class="drawer-action-btn" id="syncBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span id="syncBtnLabel">Sync Lectures from Drive</span>
+      </button>
+
+      <button class="drawer-action-btn danger-action" id="lockVaultBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Lock Kaccāna</span>
+      </button>
+    </div>
+  </div>
+</aside>
 
 <main class="main-grid" id="mainGrid">
   <section class="player-col" id="playerCol">
@@ -1818,13 +2067,13 @@
           <span class="fs-video-title" id="fsVideoTitle">No lecture selected</span>
         </div>
 
-        <!-- Double-Tap Fullscreen & Single-Tap Controls Layer -->
+        <!-- Single-Tap Clean Screenshot Toggle & Double-Tap Fullscreen Layer -->
         <div class="gesture-layer" id="gestureLayer"></div>
 
-        <!-- YouTube-Style Center Play Button -->
+        <!-- Frameless Crisp White Center Play Button -->
         <button class="center-play-btn" id="centerPlayBtn" type="button" aria-label="Play video">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff" style="margin-left: 3px;">
-            <path d="M8 5v14l11-7z"/>
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M7 4.5v15l12.5-7.5z"/>
           </svg>
         </button>
 
@@ -1833,28 +2082,27 @@
 
         <!-- Loading / Ready Overlay -->
         <div class="stage-overlay" id="stageOverlay">
-          <div id="overlayTitle" style="font-weight:600;color:var(--text);font-size:0.96rem;">Select a Lecture</div>
-          <div id="overlaySub" style="font-size:0.84rem;max-width:320px;">Choose any lecture from the playlist below to begin streaming.</div>
+          <div id="overlayTitle" style="font-weight:600;color:var(--text);font-size:0.95rem;">Select a Lecture</div>
+          <div id="overlaySub" style="font-size:0.82rem;max-width:300px;">Choose any lecture below to begin streaming.</div>
           <button class="pill-btn accent" id="resumeLastBtn" style="display:none;margin-top:4px;">Resume Last Lecture</button>
         </div>
 
         <!-- Autoplay Next Countdown Overlay -->
         <div class="upnext-overlay" id="upnextOverlay">
-          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);font-weight:700;">Up Next</div>
-          <div id="upnextTitle" style="font-weight:600;font-size:0.95rem;max-width:400px;color:#fff;"></div>
-          <div id="upnextTimerText" style="font-size:0.84rem;color:var(--text-secondary);">Playing in 3s...</div>
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);font-weight:700;">Up Next</div>
+          <div id="upnextTitle" style="font-weight:600;font-size:0.92rem;max-width:380px;color:#fff;"></div>
+          <div id="upnextTimerText" style="font-size:0.8rem;color:var(--text-secondary);">Playing in 3s...</div>
           <div style="display:flex;gap:10px;margin-top:4px;">
             <button class="pill-btn" id="cancelUpnextBtn">Cancel</button>
             <button class="pill-btn accent" id="playUpnextNowBtn">Play Now</button>
           </div>
         </div>
 
-        <!-- YouTube Settings & Speed Bottom Sheet -->
+        <!-- Settings & Speed Bottom Sheet -->
         <div class="yt-sheet-backdrop" id="ytSheetBackdrop">
           <div class="yt-sheet" id="ytSheet">
             <div class="yt-sheet-handle"></div>
 
-            <!-- View 1: Settings Menu -->
             <div id="ytSettingsView">
               <button class="yt-menu-row" id="openSpeedSheetBtn" type="button">
                 <span class="yt-menu-left">
@@ -1873,7 +2121,6 @@
               </button>
             </div>
 
-            <!-- View 2: YouTube Speed Slider & Pills -->
             <div class="yt-speed-view" id="ytSpeedView">
               <div class="yt-speed-readout" id="speedBigReadout">1.00x</div>
 
@@ -1917,7 +2164,6 @@
           </div>
 
           <div class="ctrl-row">
-            <!-- Left: Play/Pause, Speaker, Time -->
             <div class="ctrl-left">
               <button class="svg-btn" id="playPauseBtn" type="button" title="Play / Pause">
                 <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor">
@@ -1936,7 +2182,6 @@
               <span class="time-text" id="timeDisplay">0:00 / 0:00</span>
             </div>
 
-            <!-- Right: Circular 10s Rewind, Circular 10s Forward, Settings Gear, Fullscreen -->
             <div class="ctrl-right">
               <button class="svg-btn" id="rewindBtn" type="button" title="Rewind 10s">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -1973,74 +2218,65 @@
         </div>
       </div>
 
-      <!-- Lecture Title & Action Controls -->
+      <!-- Compact Title & Mini Controls Bar -->
       <div class="player-details">
         <div class="now-playing" id="nowPlaying">No lecture selected</div>
 
-        <div class="controls-strip">
-          <div class="toggle-group">
-            <label class="switch-label" title="Start playing automatically when selecting a lecture">
-              <span class="switch">
-                <input type="checkbox" id="autoplayToggle" checked>
-                <span class="slider"></span>
-              </span>
-              <span>Autoplay</span>
-            </label>
+        <div class="mini-controls-bar">
+          <div class="mini-toggles">
+            <button class="mini-check-btn active" id="autoplayToggleBtn" type="button">
+              <span class="mini-check-icon" id="autoplayCheckIcon">✓</span>
+              <span>Auto Play</span>
+            </button>
 
-            <label class="switch-label" title="Automatically play next lecture when finished">
-              <span class="switch">
-                <input type="checkbox" id="autoplayNextToggle" checked>
-                <span class="slider"></span>
-              </span>
-              <span>Autoplay Next</span>
-            </label>
+            <button class="mini-check-btn active" id="autoplayNextToggleBtn" type="button">
+              <span class="mini-check-icon" id="autoplayNextCheckIcon">✓</span>
+              <span>Auto Next</span>
+            </button>
           </div>
 
-          <div class="action-pills">
-            <button class="pill-btn" id="prevBtn" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <div class="mini-nav-group">
+            <button class="mini-nav-btn" id="prevBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
               </svg>
               <span>Prev</span>
             </button>
 
-            <button class="pill-btn" id="nextBtn" type="button">
-              <span>Next</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <button class="mini-nav-btn" id="nextBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
               </svg>
+              <span>Next</span>
             </button>
 
-            <button class="pill-btn theater-btn" id="theaterBtn" type="button">Theater</button>
+            <button class="mini-nav-btn theater-btn" id="theaterBtn" type="button">Theater</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Playlist Column -->
+  <!-- Clean Playlist Column (Small Search Bar + Lectures Only) -->
   <section class="list-col">
-    <div class="filters-sticky-wrap">
-      <div class="filters-card">
-        <div class="select-wrap">
-          <select id="chapterSelect" aria-label="Select section"></select>
-        </div>
-        <input type="text" id="searchInput" placeholder="Search lecture or topic (e.g. Vector, Nuclei, Lecture - 15)...">
-        <div class="tab-bar" role="tablist">
-          <button class="tab-btn active" data-filter="all">All</button>
-          <button class="tab-btn" data-filter="unwatched">Unwatched</button>
-          <button class="tab-btn" data-filter="starred">Starred ★</button>
-        </div>
+    <div class="search-sticky-wrap">
+      <div class="search-box-shell">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search lecture or topic...">
+        <button class="star-filter-toggle" id="starFilterBtn" type="button" title="Show starred lectures only">★</button>
       </div>
     </div>
 
     <div class="lecture-list" id="lectureList">
-      <div class="status-msg">Enter your API key to unlock and sync lectures...</div>
+      <div class="status-msg">Enter your key to unlock Kaccāna...</div>
     </div>
   </section>
 </main>
 
-<!-- Account & Cloud Sync Modal -->
+<!-- Account, Stats & Profile Modal -->
 <div class="modal-backdrop" id="accountModalBackdrop">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="modal-top">
@@ -2051,7 +2287,7 @@
     <!-- Signed-Out View -->
     <div id="authLoggedOutView" style="display:flex;flex-direction:column;gap:12px;">
       <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);">
-        Create an account to save your watched lectures, starred notes, and exact playback timestamps to Google Drive across all your devices.
+        Sign in or create a profile to automatically sync your watched lectures, starred items, and exact playback timestamps across devices.
       </p>
 
       <div class="auth-switch">
@@ -2061,7 +2297,7 @@
 
       <div class="field-group">
         <label class="field-label" for="authUsernameInput">Username</label>
-        <input type="text" id="authUsernameInput" placeholder="Enter username (e.g. mohit_neet)" autocomplete="username">
+        <input type="text" id="authUsernameInput" placeholder="Enter username (e.g. student_neet)" autocomplete="username">
       </div>
 
       <div class="field-group">
@@ -2095,7 +2331,7 @@
 
       <div class="auth-msg" id="authMsgBox"></div>
 
-      <button class="pill-btn accent" id="authSubmitBtn" type="button" style="height:40px;width:100%;">Sign In &amp; Sync</button>
+      <button class="pill-btn accent" id="authSubmitBtn" type="button" style="height:40px;width:100%;">Sign In</button>
     </div>
 
     <!-- Signed-In Profile View -->
@@ -2106,17 +2342,36 @@
           <div style="font-weight:700;font-size:0.98rem;color:var(--text);" id="profileUsernameDisplay">@user</div>
           <div class="sync-status-line">
             <span class="stat-dot" id="modalSyncDot"></span>
-            <span id="modalSyncStatusText">Progress synced to cloud</span>
+            <span id="modalSyncStatusText">Auto-sync enabled</span>
           </div>
         </div>
       </div>
 
+      <!-- Study Progress Stats Inside Profile -->
+      <div class="stats-panel">
+        <div class="stats-kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val done-c" id="profWatchedVal">0</div>
+            <div class="kpi-lbl">Watched</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val rem-c" id="profRemainingVal">0</div>
+            <div class="kpi-lbl">Remaining</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val star-c" id="profStarredVal">0</div>
+            <div class="kpi-lbl">Starred ★</div>
+          </div>
+        </div>
+        <div class="subject-stats-list" id="profSubjectStatsList"></div>
+      </div>
+
       <div class="avatar-section">
-        <div class="field-label">Profile Picture (Default or Personal)</div>
+        <div class="field-label">Profile Picture</div>
         <div class="avatar-mode-pills">
           <button class="mini-pill active" id="profChooseDefaultBtn" type="button">Default Avatars</button>
           <label class="mini-pill" style="cursor:pointer;">
-            <span>Upload Personal Photo</span>
+            <span>Upload Photo</span>
             <input type="file" id="profCustomAvatarInput" accept="image/*" style="display:none;">
           </label>
         </div>
@@ -2126,8 +2381,8 @@
       <div class="auth-msg" id="profileMsgBox"></div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="pill-btn accent" id="forceCloudSyncBtn" type="button">Sync Progress Now</button>
-        <button class="pill-btn danger" id="signOutBtn" type="button">Sign Out</button>
+        <button class="pill-btn" id="signOutBtn" type="button">Sign Out</button>
+        <button class="pill-btn danger" id="deleteProfileBtn" type="button">Delete Profile</button>
       </div>
     </div>
   </div>
@@ -2135,9 +2390,9 @@
 
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1Kf09WgNd8RfX55DFkRxmtfTmWPoSD2C1p0dkmb9CihiiISrD_r1IJqqR5ncNNBEakQ/exec";
-  const API_KEY_SESSION_STORAGE = "neet_en_drive_api_key_session_v1";
+  const API_KEY_SESSION_STORAGE = "kaccana_drive_api_key_session_v1";
 
-  const CACHE_KEY = "neet_en_vault_cache_v4";
+  const CACHE_KEY = "kaccana_vault_cache_v5";
   const WATCHED_KEY = "neet_en_watched_v2";
   const STARRED_KEY = "neet_en_starred_v1";
   const LAST_ID_KEY = "neet_en_last_id";
@@ -2153,7 +2408,7 @@
   const DEFAULT_AVATARS = [
     {
       id: "atom",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><circle cx="32" cy="32" r="4.5" fill="#fff"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(90 32 32)"/></svg>`
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b0f1a"/><stop offset="100%" stop-color="#c9972c"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><circle cx="32" cy="32" r="4.5" fill="#fff"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(90 32 32)"/></svg>`
     },
     {
       id: "rocket",
@@ -2197,14 +2452,19 @@
   let autoplayEnabled = localStorage.getItem(AUTOPLAY_KEY) !== "false";
   let autoplayNextEnabled = localStorage.getItem(AUTOPLAY_NEXT_KEY) !== "false";
 
-  let currentFilter = "all";
+  let starredOnlyFilter = false;
+  let currentChapterIndex = 0;
   let currentChapterName = "";
   let scrollMemory = {};
   let chapters = [];
   let currentVideoObj = null;
   let upnextInterval = null;
-  let controlsHideTimer = null;
   let toastTimer = null;
+
+  // Smart Active Watch Time Tracking (30 min for >= 1 hr, or 50% ratio for < 1 hr)
+  let accumulatedWatchSec = 0;
+  let lastPlaybackTickTime = null;
+  let autoMarkedForCurrentVideo = false;
 
   // Account & Cloud Sync State
   let currentSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -2214,8 +2474,9 @@
   let lastPositionSaveAt = 0;
   let pendingResumeSeekTime = null;
   let isCloudSyncing = false;
+  let deleteConfirmArmed = false;
 
-  // API Gate DOM Elements
+  // DOM Elements
   const apiGateBackdrop = document.getElementById("apiGateBackdrop");
   const apiKeyInput = document.getElementById("apiKeyInput");
   const toggleApiKeyVisBtn = document.getElementById("toggleApiKeyVisBtn");
@@ -2224,7 +2485,12 @@
   const unlockVaultBtnText = document.getElementById("unlockVaultBtnText");
   const lockVaultBtn = document.getElementById("lockVaultBtn");
 
-  // Main DOM Elements
+  const menuToggleBtn = document.getElementById("menuToggleBtn");
+  const navDrawerBackdrop = document.getElementById("navDrawerBackdrop");
+  const navDrawer = document.getElementById("navDrawer");
+  const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+  const subjectMenuList = document.getElementById("subjectMenuList");
+
   const siteHeader = document.getElementById("siteHeader");
   const playerCol = document.getElementById("playerCol");
   const mainGrid = document.getElementById("mainGrid");
@@ -2256,15 +2522,16 @@
   const settingsSpeedValue = document.getElementById("settingsSpeedValue");
   const speedBigReadout = document.getElementById("speedBigReadout");
   const speedSlider = document.getElementById("speedSlider");
-  const autoplayToggle = document.getElementById("autoplayToggle");
-  const autoplayNextToggle = document.getElementById("autoplayNextToggle");
+
+  const autoplayToggleBtn = document.getElementById("autoplayToggleBtn");
+  const autoplayCheckIcon = document.getElementById("autoplayCheckIcon");
+  const autoplayNextToggleBtn = document.getElementById("autoplayNextToggleBtn");
+  const autoplayNextCheckIcon = document.getElementById("autoplayNextCheckIcon");
+
   const nowPlaying = document.getElementById("nowPlaying");
-  const chapterSelect = document.getElementById("chapterSelect");
   const searchInput = document.getElementById("searchInput");
+  const starFilterBtn = document.getElementById("starFilterBtn");
   const lectureList = document.getElementById("lectureList");
-  const progressFill = document.getElementById("progressFill");
-  const progressCount = document.getElementById("progressCount");
-  const progressPct = document.getElementById("progressPct");
   const syncBtn = document.getElementById("syncBtn");
   const syncBtnLabel = document.getElementById("syncBtnLabel");
   const accountBtn = document.getElementById("accountBtn");
@@ -2286,11 +2553,76 @@
   const modalSyncStatusText = document.getElementById("modalSyncStatusText");
   const profDefaultAvatarsGrid = document.getElementById("profDefaultAvatarsGrid");
   const profileMsgBox = document.getElementById("profileMsgBox");
+  const deleteProfileBtn = document.getElementById("deleteProfileBtn");
 
   // =========================================================
-  // Session-Only API Key Gate Logic (Locks on Every New Browser)
+  // Title Sanitizer & Lecture Number Ranker
+  // =========================================================
+  function cleanLectureTitle(rawName) {
+    let title = String(rawName || "").replace(/\.[^/.]+$/, "");
+    title = title.replace(/^Copy of\s+/i, "");
+    title = title.replace(/\s*\[[A-Za-z0-9_-]{6,}\]\s*/g, " ");
+    title = title.replace(/^\d+\s*[.\-–—]\s*(?=(?:Zero\s+)?Lecture\b)/i, "");
+    return title.replace(/\s{2,}/g, " ").trim();
+  }
+
+  function extractLectureRank(title) {
+    const clean = String(title || "").trim();
+    if (/^Zero\s+Lecture\b/i.test(clean)) {
+      const zMatch = clean.match(/Zero\s+Lecture\s*[-–—:]?\s*(\d+)/i);
+      return zMatch ? (parseInt(zMatch[1], 10) * 0.01) : 0;
+    }
+    const lecMatch = clean.match(/\bLecture\s*[-–—:]?\s*(\d+)/i);
+    if (lecMatch) {
+      return parseInt(lecMatch[1], 10);
+    }
+    const leadMatch = clean.match(/^(\d+)/);
+    if (leadMatch) {
+      return parseInt(leadMatch[1], 10);
+    }
+    return Number.MAX_SAFE_INTEGER;
+  }
+
+  function compareLectures(a, b) {
+    const rankA = extractLectureRank(a.title);
+    const rankB = extractLectureRank(b.title);
+    if (rankA !== rankB) return rankA - rankB;
+    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" });
+  }
+
+  // =========================================================
+  // Animated 3-Line Navigation Drawer
+  // =========================================================
+  function openNavDrawer() {
+    if (!sessionApiKey) return;
+    menuToggleBtn.classList.add("open");
+    menuToggleBtn.setAttribute("aria-expanded", "true");
+    navDrawer.classList.add("open");
+    navDrawerBackdrop.classList.add("open");
+    document.body.classList.add("drawer-open");
+  }
+
+  function closeNavDrawer() {
+    menuToggleBtn.classList.remove("open");
+    menuToggleBtn.setAttribute("aria-expanded", "false");
+    navDrawer.classList.remove("open");
+    navDrawerBackdrop.classList.remove("open");
+    document.body.classList.remove("drawer-open");
+  }
+
+  menuToggleBtn.onclick = () => {
+    if (navDrawer.classList.contains("open")) closeNavDrawer();
+    else openNavDrawer();
+  };
+
+  closeDrawerBtn.onclick = closeNavDrawer;
+  navDrawerBackdrop.onclick = closeNavDrawer;
+
+  // =========================================================
+  // Session-Only API Key Gate Logic
   // =========================================================
   function lockVault(reasonMessage = "") {
+    closeNavDrawer();
     sessionApiKey = "";
     sessionStorage.removeItem(API_KEY_SESSION_STORAGE);
     try {
@@ -2335,7 +2667,6 @@
       }
     } catch (e) {}
 
-    // JSONP fallback if fetch is blocked by CORS
     try {
       const data = await fetchAppsScriptJsonp(verifyUrl);
       if (data && data.ok === true) {
@@ -2355,11 +2686,11 @@
       );
       const data = await res.json();
       if (data && data.error) {
-        const rawMsg = data.error.message || "Google Drive rejected this API key.";
+        const rawMsg = data.error.message || "Google Drive rejected this key.";
         if (/permission|not found|insufficient/i.test(rawMsg)) {
           return {
             ok: false,
-            error: "Your Physics Drive folder is still Restricted. Open Google Drive, share the folder as 'Anyone with the link' (Viewer), and try again."
+            error: "Your Drive folder is Restricted. Share the root folder as 'Anyone with the link' (Viewer) in Google Drive and try again."
           };
         }
         return { ok: false, error: `Google Drive API error: ${rawMsg}` };
@@ -2373,28 +2704,26 @@
   async function handleUnlockAttempt() {
     const candidate = apiKeyInput.value.trim();
     if (!candidate) {
-      apiGateMsgBox.textContent = "Please enter your Google Drive API key.";
+      apiGateMsgBox.textContent = "Please enter your key.";
       apiGateMsgBox.className = "auth-msg error";
       apiKeyInput.focus();
       return;
     }
 
     unlockVaultBtn.disabled = true;
-    unlockVaultBtnText.textContent = "Verifying Key...";
+    unlockVaultBtnText.textContent = "Verifying...";
     apiGateMsgBox.className = "auth-msg";
 
     try {
-      // 1. Verify against Google Apps Script and retrieve ROOT_FOLDER_ID
       const scriptCheck = await verifyKeyWithAppsScript(candidate);
       if (!scriptCheck.ok) {
         apiGateMsgBox.textContent = scriptCheck.error === "INVALID_API_KEY"
-          ? "Access denied: Invalid API key."
+          ? "Access denied: Invalid key."
           : scriptCheck.error;
         apiGateMsgBox.className = "auth-msg error";
         return;
       }
 
-      // 2. Verify key & folder access directly against Google Drive API
       const driveCheck = await verifyKeyWithGoogleDrive(candidate, scriptCheck.rootFolderId);
       if (!driveCheck.ok) {
         apiGateMsgBox.textContent = driveCheck.error;
@@ -2405,7 +2734,7 @@
       unlockVaultWithKey(candidate);
     } finally {
       unlockVaultBtn.disabled = false;
-      unlockVaultBtnText.textContent = "Unlock Physics Vault";
+      unlockVaultBtnText.textContent = "Unlock Kaccāna";
     }
   }
 
@@ -2423,7 +2752,7 @@
   });
 
   lockVaultBtn.onclick = () => {
-    lockVault("Session locked. Enter the API key again to unlock.");
+    lockVault("Session locked. Enter the key to unlock Kaccāna.");
   };
 
   // =========================================================
@@ -2445,14 +2774,12 @@
     if (playerCol) ro.observe(playerCol);
   }
 
-  function getScrollKey(chName = currentChapterName, filter = currentFilter) {
-    return `${chName}::${filter}`;
+  function getScrollKey(chName = currentChapterName, starOnly = starredOnlyFilter) {
+    return `${chName}::${starOnly ? "star" : "all"}`;
   }
 
   function getListScrollTop() {
-    if (window.innerWidth >= 960) {
-      return lectureList.scrollTop;
-    }
+    if (window.innerWidth >= 960) return lectureList.scrollTop;
     return window.scrollY || document.documentElement.scrollTop || 0;
   }
 
@@ -2473,15 +2800,20 @@
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     } else {
       const rect = el.getBoundingClientRect();
-      const stickyBar = document.querySelector(".filters-sticky-wrap");
-      const offsetBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 460;
-      const targetY = window.scrollY + rect.top - offsetBottom - 16;
+      const stickyBar = document.querySelector(".search-sticky-wrap");
+      const offsetBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 360;
+      const targetY = window.scrollY + rect.top - offsetBottom - 14;
       window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
     }
   }
 
-  autoplayToggle.checked = autoplayEnabled;
-  autoplayNextToggle.checked = autoplayNextEnabled;
+  function updateAutoplayButtonStates() {
+    autoplayToggleBtn.classList.toggle("active", autoplayEnabled);
+    autoplayCheckIcon.textContent = autoplayEnabled ? "✓" : "○";
+    autoplayNextToggleBtn.classList.toggle("active", autoplayNextEnabled);
+    autoplayNextCheckIcon.textContent = autoplayNextEnabled ? "✓" : "○";
+  }
+  updateAutoplayButtonStates();
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
@@ -2500,17 +2832,65 @@
     toastTimer = setTimeout(() => stageToast.classList.remove("show"), durationMs);
   }
 
-  function revealControlsTemporarily() {
-    playerStage.classList.add("controls-visible");
-    clearTimeout(controlsHideTimer);
-    controlsHideTimer = setTimeout(() => {
-      if (!ytSheetBackdrop.classList.contains("open")) {
-        playerStage.classList.remove("controls-visible");
-      }
-    }, 3000);
+  // =========================================================
+  // Smart Watch-Time Threshold Rule
+  // (>= 30 min if video >= 1 hr; otherwise >= 50% of duration)
+  // =========================================================
+  function getRequiredWatchSeconds(durationSec) {
+    if (!isFinite(durationSec) || durationSec <= 0) return Infinity;
+    if (durationSec >= 3600) return 1800; // 30 minutes
+    return Math.max(5, durationSec * 0.5); // 50% ratio (e.g., 10 min for a 20 min lecture)
   }
 
-  // Avatar Rendering & Image Compression
+  function evaluateSmartWatchProgress() {
+    if (!currentVideoObj || autoMarkedForCurrentVideo) return;
+    const dur = videoEl.duration;
+    if (!isFinite(dur) || dur <= 0) return;
+
+    const requiredSec = getRequiredWatchSeconds(dur);
+    if (accumulatedWatchSec >= requiredSec) {
+      autoMarkedForCurrentVideo = true;
+      let newlyMarkedCount = 0;
+
+      // Mark current lecture and all earlier lectures in this subject as watched
+      const chObj = chapters[currentChapterIndex];
+      if (chObj && Array.isArray(chObj.videos)) {
+        const curIdx = chObj.videos.findIndex(v => v.id === currentVideoObj.id);
+        if (curIdx !== -1) {
+          for (let i = 0; i <= curIdx; i++) {
+            const vId = chObj.videos[i].id;
+            if (!watched[vId]) {
+              watched[vId] = true;
+              delete videoPositions[vId];
+              newlyMarkedCount++;
+            }
+          }
+        }
+      }
+
+      if (!watched[currentVideoObj.id]) {
+        watched[currentVideoObj.id] = true;
+        delete videoPositions[currentVideoObj.id];
+        newlyMarkedCount++;
+      }
+
+      if (newlyMarkedCount > 0) {
+        persistLocalProgress(true);
+        updateProfileStatsUI();
+        renderList(false);
+        showToast(
+          newlyMarkedCount > 1
+            ? `Marked ${newlyMarkedCount} lectures watched`
+            : "Lecture marked watched",
+          1600
+        );
+      }
+    }
+  }
+
+  // =========================================================
+  // Avatar & Profile Stats Rendering
+  // =========================================================
   function getAvatarHtml(avatarObj) {
     if (avatarObj && avatarObj.type === "custom" && avatarObj.dataUrl) {
       return `<img src="${avatarObj.dataUrl}" alt="Profile">`;
@@ -2559,7 +2939,7 @@
   function updateHeaderAccountUI() {
     if (currentSession && currentSession.username) {
       accountBtn.classList.add("signed-in");
-      accountBtn.title = `@${currentSession.username} — Cloud Sync`;
+      accountBtn.title = `@${currentSession.username} — Profile & Progress`;
       accountBtn.innerHTML = `
         <span class="header-avatar-wrap">${getAvatarHtml(currentSession.avatar)}</span>
         <span class="cloud-badge-dot ${isCloudSyncing ? "syncing" : ""}" id="headerSyncDot"></span>
@@ -2577,6 +2957,45 @@
     }
   }
 
+  function updateProfileStatsUI() {
+    let totalAll = 0;
+    let watchedAll = 0;
+    const starCount = Object.keys(starred).filter(k => starred[k]).length;
+
+    const listEl = document.getElementById("profSubjectStatsList");
+    if (listEl) listEl.innerHTML = "";
+
+    chapters.forEach(ch => {
+      const chTotal = ch.videos.length;
+      const chDone = ch.videos.filter(v => watched[v.id]).length;
+      totalAll += chTotal;
+      watchedAll += chDone;
+
+      if (listEl) {
+        const pct = chTotal ? Math.round((chDone / chTotal) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "sub-stat-row";
+        row.innerHTML = `
+          <div class="sub-stat-top">
+            <span class="sub-stat-name" title="${ch.chapter}">${ch.chapter}</span>
+            <span class="sub-stat-num">${chDone}/${chTotal} (${chTotal - chDone} left)</span>
+          </div>
+          <div class="sub-stat-bar">
+            <div class="sub-stat-fill" style="width:${pct}%;"></div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      }
+    });
+
+    const wEl = document.getElementById("profWatchedVal");
+    const rEl = document.getElementById("profRemainingVal");
+    const sEl = document.getElementById("profStarredVal");
+    if (wEl) wEl.textContent = String(watchedAll);
+    if (rEl) rEl.textContent = String(Math.max(0, totalAll - watchedAll));
+    if (sEl) sEl.textContent = String(starCount);
+  }
+
   // SHA-256 Password Hashing
   async function hashPassword(password) {
     const raw = `physics_vault_salt_2026::${password}`;
@@ -2592,8 +3011,8 @@
     return (h >>> 0).toString(16);
   }
 
-  // Persist Progress Locally & Sync to Google Drive
-  function persistLocalProgress() {
+  // Automated Local + Cloud Progress Sync
+  function persistLocalProgress(immediateCloud = false) {
     localStorage.setItem(WATCHED_KEY, JSON.stringify(watched));
     localStorage.setItem(STARRED_KEY, JSON.stringify(starred));
     localStorage.setItem(VIDEO_POS_KEY, JSON.stringify(videoPositions));
@@ -2604,7 +3023,12 @@
     if (currentSession && currentSession.username) {
       const payload = buildAccountPayload();
       localStorage.setItem(`neet_en_acct_${currentSession.username}`, JSON.stringify(payload));
-      scheduleCloudPush();
+      if (immediateCloud) {
+        clearTimeout(cloudSyncTimer);
+        pushAccountToCloud();
+      } else {
+        scheduleCloudPush();
+      }
     }
   }
 
@@ -2634,12 +3058,12 @@
   function scheduleCloudPush() {
     if (!currentSession || !currentSession.username || !sessionApiKey) return;
     clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => pushAccountToCloud(), 2200);
+    cloudSyncTimer = setTimeout(() => pushAccountToCloud(), 1800);
   }
 
   async function callAccountBackend(bodyObj) {
     if (!sessionApiKey) {
-      lockVault("API key required.");
+      lockVault("Key required.");
       return null;
     }
 
@@ -2654,7 +3078,7 @@
       if (res.ok) {
         const data = await res.json();
         if (data && data.error === "INVALID_API_KEY") {
-          lockVault("API key rejected by server. Please re-enter.");
+          lockVault("Key rejected by server. Please re-enter.");
           return null;
         }
         if (data && (data.ok !== undefined || data.error)) return data;
@@ -2671,7 +3095,7 @@
       }).toString();
       const jsonpData = await fetchAppsScriptJsonp(`${APPS_SCRIPT_URL}?${qs}`);
       if (jsonpData && jsonpData.error === "INVALID_API_KEY") {
-        lockVault("API key rejected by server. Please re-enter.");
+        lockVault("Key rejected by server. Please re-enter.");
         return null;
       }
       return jsonpData;
@@ -2681,7 +3105,7 @@
 
   async function pushAccountToCloud() {
     if (!currentSession || !currentSession.username || !sessionApiKey) return;
-    setSyncIndicator("syncing", "Syncing progress to Drive...");
+    setSyncIndicator("syncing", "Auto-syncing to Drive...");
     const payload = buildAccountPayload();
     try {
       const res = await callAccountBackend({
@@ -2693,9 +3117,9 @@
       });
       if (res && res.ok) {
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setSyncIndicator("idle", `Synced to Drive • ${nowStr}`);
+        setSyncIndicator("idle", `Auto-synced • ${nowStr}`);
       } else {
-        setSyncIndicator("idle", "Saved locally (Apps Script sync unavailable)");
+        setSyncIndicator("idle", "Saved locally (offline)");
       }
     } catch (err) {
       setSyncIndicator("idle", "Saved locally (offline)");
@@ -2733,9 +3157,9 @@
       if (remoteData.lastActiveChapter) lastActiveChapter = remoteData.lastActiveChapter;
     }
 
-    persistLocalProgress();
-    refreshChapterDropdownCounts();
-    updateStats();
+    persistLocalProgress(false);
+    renderSubjectDrawerList();
+    updateProfileStatsUI();
 
     if (chapters.length && activeId) {
       jumpToSavedAccountPosition(isFreshLogin);
@@ -2771,8 +3195,9 @@
     }
 
     if (targetVid && targetChIdx !== -1) {
-      chapterSelect.value = String(targetChIdx);
+      currentChapterIndex = targetChIdx;
       currentChapterName = chapters[targetChIdx].chapter;
+      renderSubjectDrawerList();
       renderList(true);
       if (autoLoadVideo && (!currentVideoObj || currentVideoObj.id !== targetVid.id)) {
         playVideo(targetVid, true);
@@ -2783,34 +3208,42 @@
   // Account Modal Logic
   function openAccountModal() {
     if (!sessionApiKey) return;
+    closeNavDrawer();
     authMsgBox.className = "auth-msg";
     profileMsgBox.className = "auth-msg";
+    deleteConfirmArmed = false;
+    deleteProfileBtn.textContent = "Delete Profile";
+
     if (currentSession && currentSession.username) {
       authLoggedOutView.style.display = "none";
       authLoggedInView.style.display = "flex";
-      document.getElementById("accountModalTitle").textContent = "Your Profile & Sync";
+      document.getElementById("accountModalTitle").textContent = "Your Profile";
       profileUsernameDisplay.textContent = `@${currentSession.username}`;
       profileAvatarDisplay.innerHTML = getAvatarHtml(currentSession.avatar);
-      renderAvatarGrid(profDefaultAvatarsGrid, currentSession.avatar, async (newAvatar) => {
+      updateProfileStatsUI();
+
+      const handleProfAvatarPick = async (newAvatar) => {
         currentSession.avatar = newAvatar;
         localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
         profileAvatarDisplay.innerHTML = getAvatarHtml(newAvatar);
         updateHeaderAccountUI();
-        renderAvatarGrid(profDefaultAvatarsGrid, newAvatar, arguments.callee);
+        renderAvatarGrid(profDefaultAvatarsGrid, newAvatar, handleProfAvatarPick);
         await pushAccountToCloud();
         profileMsgBox.textContent = "Profile picture updated!";
         profileMsgBox.className = "auth-msg ok";
-      });
+      };
+      renderAvatarGrid(profDefaultAvatarsGrid, currentSession.avatar, handleProfAvatarPick);
     } else {
       authLoggedOutView.style.display = "flex";
       authLoggedInView.style.display = "none";
       document.getElementById("accountModalTitle").textContent = "Cloud Account";
       regAvatarPreview.innerHTML = getAvatarHtml(selectedRegAvatar);
-      renderAvatarGrid(regDefaultAvatarsGrid, selectedRegAvatar, (newAvatar) => {
+      const handleRegAvatarPick = (newAvatar) => {
         selectedRegAvatar = newAvatar;
         regAvatarPreview.innerHTML = getAvatarHtml(newAvatar);
-        renderAvatarGrid(regDefaultAvatarsGrid, newAvatar, arguments.callee);
-      });
+        renderAvatarGrid(regDefaultAvatarsGrid, newAvatar, handleRegAvatarPick);
+      };
+      renderAvatarGrid(regDefaultAvatarsGrid, selectedRegAvatar, handleRegAvatarPick);
     }
     accountModalBackdrop.classList.add("open");
     document.body.classList.add("modal-open");
@@ -2819,6 +3252,8 @@
   function closeAccountModal() {
     accountModalBackdrop.classList.remove("open");
     document.body.classList.remove("modal-open");
+    deleteConfirmArmed = false;
+    deleteProfileBtn.textContent = "Delete Profile";
   }
 
   accountBtn.onclick = openAccountModal;
@@ -2832,7 +3267,7 @@
     document.getElementById("authModeLoginBtn").classList.add("active");
     document.getElementById("authModeRegisterBtn").classList.remove("active");
     registerAvatarSection.style.display = "none";
-    authSubmitBtn.textContent = "Sign In & Sync";
+    authSubmitBtn.textContent = "Sign In";
     authMsgBox.className = "auth-msg";
   };
 
@@ -2841,7 +3276,7 @@
     document.getElementById("authModeRegisterBtn").classList.add("active");
     document.getElementById("authModeLoginBtn").classList.remove("active");
     registerAvatarSection.style.display = "flex";
-    authSubmitBtn.textContent = "Create Account & Sync";
+    authSubmitBtn.textContent = "Create Account";
     authMsgBox.className = "auth-msg";
   };
 
@@ -2886,7 +3321,7 @@
     const password = authPasswordInput.value;
 
     if (username.length < 3) {
-      authMsgBox.textContent = "Username must be at least 3 characters (letters, numbers, _ or .).";
+      authMsgBox.textContent = "Username must be at least 3 characters.";
       authMsgBox.className = "auth-msg error";
       return;
     }
@@ -2924,7 +3359,7 @@
 
         if (cloudRes.error === "USERNAME_TAKEN") {
           currentSession = null;
-          authMsgBox.textContent = "That username is already taken. Try signing in instead.";
+          authMsgBox.textContent = "That username is already taken. Sign in instead.";
           authMsgBox.className = "auth-msg error";
           return;
         }
@@ -2982,14 +3417,8 @@
       authMsgBox.className = "auth-msg error";
     } finally {
       authSubmitBtn.disabled = false;
-      authSubmitBtn.textContent = authMode === "register" ? "Create Account & Sync" : "Sign In & Sync";
+      authSubmitBtn.textContent = authMode === "register" ? "Create Account" : "Sign In";
     }
-  };
-
-  document.getElementById("forceCloudSyncBtn").onclick = async () => {
-    await pushAccountToCloud();
-    profileMsgBox.textContent = "Sync complete!";
-    profileMsgBox.className = "auth-msg ok";
   };
 
   document.getElementById("signOutBtn").onclick = () => {
@@ -3000,9 +3429,48 @@
     showToast("Signed out");
   };
 
+  deleteProfileBtn.onclick = async () => {
+    if (!currentSession || !currentSession.username) return;
+    if (!deleteConfirmArmed) {
+      deleteConfirmArmed = true;
+      deleteProfileBtn.textContent = "Confirm Delete?";
+      profileMsgBox.textContent = "Tap 'Confirm Delete?' again to permanently delete your profile from Drive.";
+      profileMsgBox.className = "auth-msg error";
+      return;
+    }
+
+    deleteProfileBtn.disabled = true;
+    deleteProfileBtn.textContent = "Deleting...";
+    try {
+      const res = await callAccountBackend({
+        action: "auth",
+        mode: "delete",
+        username: currentSession.username,
+        passwordHash: currentSession.passwordHash
+      });
+      if (res && res.ok) {
+        localStorage.removeItem(`neet_en_acct_${currentSession.username}`);
+        localStorage.removeItem(SESSION_KEY);
+        currentSession = null;
+        updateHeaderAccountUI();
+        closeAccountModal();
+        showToast("Profile deleted", 1600);
+      } else {
+        profileMsgBox.textContent = "Could not delete profile. Please try again.";
+        profileMsgBox.className = "auth-msg error";
+      }
+    } finally {
+      deleteProfileBtn.disabled = false;
+      deleteConfirmArmed = false;
+      deleteProfileBtn.textContent = "Delete Profile";
+    }
+  };
+
   updateHeaderAccountUI();
 
-  // YouTube Settings & Speed Sheet Logic
+  // =========================================================
+  // Playback Speed Sheet Logic
+  // =========================================================
   function updateSliderFill(val) {
     const min = 0.25;
     const max = 3.0;
@@ -3034,7 +3502,6 @@
     ytSettingsView.style.display = "block";
     ytSpeedView.classList.remove("active");
     ytSheetBackdrop.classList.add("open");
-    clearTimeout(controlsHideTimer);
   }
 
   function openSpeedSheet() {
@@ -3045,7 +3512,6 @@
 
   function closeYtSheet() {
     ytSheetBackdrop.classList.remove("open");
-    revealControlsTemporarily();
   }
 
   settingsBtn.onclick = (e) => {
@@ -3081,7 +3547,9 @@
     };
   });
 
-  // Native Fullscreen + Horizontal (Landscape) Lock
+  // =========================================================
+  // Fullscreen & Single-Tap Clean Screenshot Mode
+  // =========================================================
   function isInFullscreen() {
     return !!(
       document.fullscreenElement ||
@@ -3120,7 +3588,6 @@
     playerStage.classList.add("is-fullscreen");
     document.body.classList.add("fs-lock");
     updateFullscreenIcon(true);
-    revealControlsTemporarily();
 
     try {
       if (screen.orientation && screen.orientation.lock) {
@@ -3148,8 +3615,6 @@
         screen.orientation.unlock();
       }
     } catch (err) {}
-
-    revealControlsTemporarily();
   }
 
   function toggleFullscreen() {
@@ -3167,7 +3632,6 @@
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock("landscape").catch(() => {});
       }
-      revealControlsTemporarily();
     } else {
       syncStickyOffsets();
       if (screen.orientation && screen.orientation.unlock) {
@@ -3189,13 +3653,22 @@
     exitFullscreen();
   };
 
-  // Double-Tap (Mobile) & Double-Click (PC) Fullscreen + Single-Tap Controls
+  // Single-Tap Toggles ALL Player Controls On/Off (Clean Screenshot Mode)
+  // Double-Tap Toggles Fullscreen
   let lastTouchTime = 0;
   let lastTouchX = 0;
   let lastTouchY = 0;
   let singleTapTimer = null;
   let clickTimer = null;
   let isTouchInteraction = false;
+
+  function togglePlayerControlsOverlay() {
+    if (playerStage.classList.contains("controls-visible")) {
+      playerStage.classList.remove("controls-visible");
+    } else {
+      playerStage.classList.add("controls-visible");
+    }
+  }
 
   gestureLayer.addEventListener("touchend", (e) => {
     isTouchInteraction = true;
@@ -3204,7 +3677,7 @@
     const dt = now - lastTouchTime;
     const dist = Math.hypot(touch.clientX - lastTouchX, touch.clientY - lastTouchY);
 
-    if (dt > 0 && dt < 350 && dist < 60) {
+    if (dt > 0 && dt < 330 && dist < 60) {
       e.preventDefault();
       clearTimeout(singleTapTimer);
       lastTouchTime = 0;
@@ -3218,12 +3691,8 @@
 
     clearTimeout(singleTapTimer);
     singleTapTimer = setTimeout(() => {
-      if (playerStage.classList.contains("controls-visible")) {
-        playerStage.classList.remove("controls-visible");
-      } else {
-        revealControlsTemporarily();
-      }
-    }, 260);
+      togglePlayerControlsOverlay();
+    }, 240);
   });
 
   gestureLayer.addEventListener("click", () => {
@@ -3238,8 +3707,8 @@
     } else {
       clickTimer = setTimeout(() => {
         clickTimer = null;
-        togglePlayPause();
-      }, 230);
+        togglePlayerControlsOverlay();
+      }, 220);
     }
   });
 
@@ -3318,7 +3787,6 @@
 
   seekInput.onchange = () => recordCurrentPlaybackPosition(true);
 
-  // Record Exact Playback Timestamp
   function recordCurrentPlaybackPosition(forceCloudSync = false) {
     if (!currentVideoObj || !isFinite(videoEl.duration) || videoEl.duration <= 0) return;
     const t = videoEl.currentTime;
@@ -3349,7 +3817,7 @@
 
     if (pendingResumeSeekTime !== null && isFinite(videoEl.duration) && pendingResumeSeekTime < videoEl.duration - 10) {
       videoEl.currentTime = pendingResumeSeekTime;
-      showToast(`Resumed at ${formatTime(pendingResumeSeekTime)}`, 1600);
+      showToast(`Resumed at ${formatTime(pendingResumeSeekTime)}`, 1500);
     }
     pendingResumeSeekTime = null;
 
@@ -3357,32 +3825,48 @@
     hideStageOverlay();
     if (autoplayEnabled) {
       videoEl.play().catch(() => {
-        playerStage.classList.add("paused");
-        revealControlsTemporarily();
+        playerStage.classList.add("paused", "controls-visible");
       });
     } else {
-      playerStage.classList.add("paused");
-      revealControlsTemporarily();
+      playerStage.classList.add("paused", "controls-visible");
     }
   });
 
   videoEl.addEventListener("play", () => {
     videoEl.playbackRate = savedSpeed;
+    lastPlaybackTickTime = Date.now();
     playerStage.classList.remove("paused");
     playPauseIcon.innerHTML = PAUSE_SVG_PATH;
     hideStageOverlay();
-    revealControlsTemporarily();
   });
 
   videoEl.addEventListener("pause", () => {
-    playerStage.classList.add("paused");
+    lastPlaybackTickTime = null;
+    playerStage.classList.add("paused", "controls-visible");
     playPauseIcon.innerHTML = PLAY_SVG_PATH;
-    revealControlsTemporarily();
     recordCurrentPlaybackPosition(true);
+  });
+
+  videoEl.addEventListener("seeking", () => {
+    lastPlaybackTickTime = Date.now();
   });
 
   videoEl.addEventListener("timeupdate", () => {
     if (!isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+
+    // Accumulate real active watch time for the 30-min / 50% rule
+    if (!videoEl.paused && !videoEl.seeking) {
+      const nowTick = Date.now();
+      if (lastPlaybackTickTime !== null) {
+        const deltaSec = (nowTick - lastPlaybackTickTime) / 1000;
+        if (deltaSec > 0 && deltaSec < 3) {
+          accumulatedWatchSec += deltaSec;
+          evaluateSmartWatchProgress();
+        }
+      }
+      lastPlaybackTickTime = nowTick;
+    }
+
     const pct = (videoEl.currentTime / videoEl.duration) * 100;
     const pctStr = `${pct}%`;
     seekFill.style.width = pctStr;
@@ -3399,7 +3883,12 @@
 
   window.addEventListener("pagehide", () => recordCurrentPlaybackPosition(true));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") recordCurrentPlaybackPosition(true);
+    if (document.visibilityState === "hidden") {
+      lastPlaybackTickTime = null;
+      recordCurrentPlaybackPosition(true);
+    } else if (!videoEl.paused) {
+      lastPlaybackTickTime = Date.now();
+    }
   });
 
   videoEl.addEventListener("progress", () => {
@@ -3412,17 +3901,17 @@
     if (!currentVideoObj) return;
     playerStage.classList.remove("has-video");
     stageOverlay.innerHTML = `
-      <div style="font-weight:600;color:#f87171;font-size:0.96rem;">Stream Interrupted</div>
-      <div style="font-size:0.84rem;max-width:340px;">Could not load this lecture. Make sure your Google Drive folder is shared as 'Anyone with the link' (Viewer).</div>
+      <div style="font-weight:600;color:#f87171;font-size:0.95rem;">Stream Interrupted</div>
+      <div style="font-size:0.82rem;max-width:320px;">Could not load this lecture. Ensure your Drive folder is shared as 'Anyone with the link' (Viewer).</div>
       <div style="display:flex;gap:8px;margin-top:4px;">
-        <button class="pill-btn accent" id="retryStreamBtn">Retry Lecture</button>
-        <button class="pill-btn" id="reenterKeyStreamBtn">Change API Key</button>
+        <button class="pill-btn accent" id="retryStreamBtn">Retry</button>
+        <button class="pill-btn" id="reenterKeyStreamBtn">Change Key</button>
       </div>
     `;
     stageOverlay.style.display = "flex";
     playerStage.classList.add("overlay-open");
     document.getElementById("retryStreamBtn").onclick = () => playVideo(currentVideoObj, false);
-    document.getElementById("reenterKeyStreamBtn").onclick = () => lockVault("Enter a valid Google Drive API key.");
+    document.getElementById("reenterKeyStreamBtn").onclick = () => lockVault("Enter a valid key.");
   });
 
   function hideStageOverlay() {
@@ -3433,8 +3922,8 @@
   function showLoadingOverlay(titleText) {
     stageOverlay.innerHTML = `
       <div class="spinner"></div>
-      <div style="font-weight:600;color:var(--text);font-size:0.94rem;">Loading Lecture...</div>
-      <div style="font-size:0.82rem;max-width:340px;">${titleText}</div>
+      <div style="font-weight:600;color:var(--text);font-size:0.92rem;">Loading Lecture...</div>
+      <div style="font-size:0.8rem;max-width:320px;">${titleText}</div>
     `;
     stageOverlay.style.display = "flex";
     playerStage.classList.add("overlay-open");
@@ -3454,14 +3943,14 @@
     const idx = visible.findIndex(v => v.id === activeId);
     if (idx !== -1 && idx + 1 < visible.length) return visible[idx + 1];
 
-    const chIdx = parseInt(chapterSelect.value || "0", 10);
-    const fullList = chapters[chIdx]?.videos || [];
+    const fullList = chapters[currentChapterIndex]?.videos || [];
     const fullIdx = fullList.findIndex(v => v.id === activeId);
     if (fullIdx !== -1 && fullIdx + 1 < fullList.length) return fullList[fullIdx + 1];
     return null;
   }
 
   videoEl.addEventListener("ended", () => {
+    lastPlaybackTickTime = null;
     if (activeId) {
       watched[activeId] = true;
       delete videoPositions[activeId];
@@ -3470,21 +3959,20 @@
     const nextVid = getNextLecture();
     if (nextVid) {
       activeId = nextVid.id;
-      const chName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || currentChapterName;
+      const chName = chapters[currentChapterIndex]?.chapter || currentChapterName;
       if (chName) {
         chapterLastVideo[chName] = nextVid.id;
         lastActiveChapter = chName;
       }
     }
 
-    persistLocalProgress();
-    refreshChapterDropdownCounts();
-    updateStats();
+    persistLocalProgress(true);
+    updateProfileStatsUI();
     renderList(false);
 
     if (!autoplayNextEnabled) return;
     if (!nextVid) {
-      showToast("Chapter Completed");
+      showToast("Subject Completed");
       return;
     }
 
@@ -3510,76 +3998,102 @@
     }, 1000);
   });
 
-  // Autoplay Toggles
-  autoplayToggle.onchange = () => {
-    autoplayEnabled = autoplayToggle.checked;
+  // Compact Auto Play / Auto Next Toggles
+  autoplayToggleBtn.onclick = () => {
+    autoplayEnabled = !autoplayEnabled;
     localStorage.setItem(AUTOPLAY_KEY, String(autoplayEnabled));
+    updateAutoplayButtonStates();
   };
 
-  autoplayNextToggle.onchange = () => {
-    autoplayNextEnabled = autoplayNextToggle.checked;
+  autoplayNextToggleBtn.onclick = () => {
+    autoplayNextEnabled = !autoplayNextEnabled;
     localStorage.setItem(AUTOPLAY_NEXT_KEY, String(autoplayNextEnabled));
+    updateAutoplayButtonStates();
     if (!autoplayNextEnabled) cancelUpnext();
   };
 
-  // Playlist & Data Functions
-  function naturalSort(a, b) {
-    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" });
-  }
-
-  function updateStats() {
-    let total = 0;
-    let done = 0;
-    chapters.forEach(ch => {
-      ch.videos.forEach(v => {
-        total++;
-        if (watched[v.id]) done++;
-      });
-    });
-    const pct = total ? Math.round((done / total) * 100) : 0;
-    progressFill.style.width = `${pct}%`;
-    progressCount.textContent = `${done}/${total}`;
-    progressPct.textContent = ` (${pct}%)`;
-  }
-
-  function refreshChapterDropdownCounts() {
-    const prevIdx = chapterSelect.value || "0";
-    chapterSelect.innerHTML = "";
+  // =========================================================
+  // Subject Menu Drawer & Lecture Playlist Rendering
+  // =========================================================
+  function renderSubjectDrawerList() {
+    subjectMenuList.innerHTML = "";
     chapters.forEach((ch, idx) => {
-      const doneInCh = ch.videos.filter(v => watched[v.id]).length;
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = `${ch.chapter} (${doneInCh}/${ch.videos.length})`;
-      chapterSelect.appendChild(opt);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isSelected = idx === currentChapterIndex;
+      btn.className = "subject-menu-item" + (isSelected ? " active" : "");
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = ch.chapter;
+      btn.appendChild(labelSpan);
+
+      if (isSelected) {
+        const dot = document.createElement("span");
+        dot.className = "subject-active-dot";
+        btn.appendChild(dot);
+      }
+
+      btn.onclick = () => {
+        switchSubject(idx);
+        closeNavDrawer();
+      };
+      subjectMenuList.appendChild(btn);
     });
-    if (chapters[prevIdx]) chapterSelect.value = prevIdx;
+  }
+
+  function switchSubject(newIdx) {
+    if (!chapters[newIdx]) return;
+    scrollMemory[getScrollKey(currentChapterName, starredOnlyFilter)] = getListScrollTop();
+
+    currentChapterIndex = newIdx;
+    const nextChapterObj = chapters[newIdx];
+    currentChapterName = nextChapterObj.chapter;
+
+    renderSubjectDrawerList();
+
+    const savedScroll = scrollMemory[getScrollKey(currentChapterName, starredOnlyFilter)];
+    if (savedScroll !== undefined) {
+      renderList(false, savedScroll);
+    } else {
+      const rememberedVidId = chapterLastVideo[currentChapterName] || activeId;
+      const hasRememberedInChapter = rememberedVidId && nextChapterObj.videos.some(v => v.id === rememberedVidId);
+      if (hasRememberedInChapter) {
+        renderList(true, 0, rememberedVidId);
+      } else {
+        renderList(false, 0);
+      }
+    }
   }
 
   function getFilteredVideos() {
-    const chIdx = parseInt(chapterSelect.value || "0", 10);
     const q = searchInput.value.toLowerCase().trim();
-    const list = chapters[chIdx]?.videos || [];
+    const list = chapters[currentChapterIndex]?.videos || [];
     return list.filter(v => {
       if (q && !v.title.toLowerCase().includes(q)) return false;
-      if (currentFilter === "unwatched" && watched[v.id]) return false;
-      if (currentFilter === "starred" && !starred[v.id]) return false;
+      if (starredOnlyFilter && !starred[v.id]) return false;
       return true;
     });
   }
 
   function playVideo(vid, scrollIntoView = false) {
     if (!sessionApiKey) {
-      lockVault("Enter your API key to stream lectures.");
+      lockVault("Enter your key to stream lectures.");
       return;
     }
 
     recordCurrentPlaybackPosition(false);
     cancelUpnext();
     closeYtSheet();
+
+    // Reset active watch-time accumulator for the newly selected lecture
+    accumulatedWatchSec = 0;
+    lastPlaybackTickTime = null;
+    autoMarkedForCurrentVideo = false;
+
     currentVideoObj = vid;
     activeId = vid.id;
 
-    const chName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || currentChapterName;
+    const chName = chapters[currentChapterIndex]?.chapter || currentChapterName;
     if (chName) {
       chapterLastVideo[chName] = vid.id;
       lastActiveChapter = chName;
@@ -3588,7 +4102,7 @@
     const savedPos = videoPositions[vid.id];
     pendingResumeSeekTime = (savedPos && savedPos.time > 5) ? savedPos.time : null;
 
-    persistLocalProgress();
+    persistLocalProgress(false);
     nowPlaying.textContent = vid.title;
     fsVideoTitle.textContent = vid.title;
 
@@ -3620,7 +4134,7 @@
     lectureList.innerHTML = "";
 
     if (!visible.length) {
-      lectureList.innerHTML = `<div class="status-msg">No lectures match this filter.</div>`;
+      lectureList.innerHTML = `<div class="status-msg">No lectures match this search.</div>`;
       if (!scrollActive) setListScrollTop(targetScroll);
       return;
     }
@@ -3637,28 +4151,28 @@
 
       row.className = "lecture-item" + (isWatched ? " watched" : "") + (isActive ? " active" : "");
 
-      const checkWrap = document.createElement("label");
-      checkWrap.className = "check-wrap";
-      checkWrap.onclick = (e) => e.stopPropagation();
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.className = "watch-cb";
-      cb.checked = isWatched;
-      cb.onchange = () => {
-        watched[vid.id] = cb.checked;
-        if (cb.checked) delete videoPositions[vid.id];
-        persistLocalProgress();
-        refreshChapterDropdownCounts();
-        updateStats();
+      const watchBtn = document.createElement("button");
+      watchBtn.type = "button";
+      watchBtn.className = "watch-status-btn";
+      watchBtn.setAttribute("aria-label", isWatched ? "Completed" : "Mark completed");
+      watchBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      watchBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (watched[vid.id]) {
+          delete watched[vid.id];
+        } else {
+          watched[vid.id] = true;
+          delete videoPositions[vid.id];
+        }
+        persistLocalProgress(true);
+        updateProfileStatsUI();
         renderList(false);
       };
-      checkWrap.appendChild(cb);
 
       const titleWrap = document.createElement("div");
       titleWrap.className = "title-wrap";
 
-      const span = document.createElement("span");
+      const span = document.createElement("div");
       span.className = "title";
       span.textContent = vid.title;
       titleWrap.appendChild(span);
@@ -3671,6 +4185,7 @@
       }
 
       const starBtn = document.createElement("button");
+      starBtn.type = "button";
       starBtn.className = "star-btn" + (isStarred ? " starred" : "");
       starBtn.title = isStarred ? "Remove star" : "Star for revision";
       starBtn.textContent = isStarred ? "★" : "☆";
@@ -3678,11 +4193,12 @@
         e.stopPropagation();
         if (starred[vid.id]) delete starred[vid.id];
         else starred[vid.id] = true;
-        persistLocalProgress();
+        persistLocalProgress(true);
+        updateProfileStatsUI();
         renderList(false);
       };
 
-      row.append(checkWrap, titleWrap, starBtn);
+      row.append(watchBtn, titleWrap, starBtn);
       row.onclick = () => playVideo(vid, false);
       lectureList.appendChild(row);
 
@@ -3700,13 +4216,18 @@
     chapters = (data.chapters || [])
       .map(ch => ({
         chapter: ch.chapter,
-        videos: [...(ch.videos || [])].sort(naturalSort)
+        videos: [...(ch.videos || [])]
+          .map(v => ({ ...v, title: cleanLectureTitle(v.title) }))
+          .sort(compareLectures)
       }))
       .sort((a, b) => a.chapter.localeCompare(b.chapter));
 
-    refreshChapterDropdownCounts();
-    currentChapterName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || "";
-    updateStats();
+    if (!chapters[currentChapterIndex]) {
+      currentChapterIndex = 0;
+    }
+    currentChapterName = chapters[currentChapterIndex]?.chapter || "";
+    renderSubjectDrawerList();
+    updateProfileStatsUI();
     renderList(false);
 
     if (activeId && !currentVideoObj) {
@@ -3736,8 +4257,9 @@
       }
 
       if (foundVid && targetChIdx !== -1) {
-        chapterSelect.value = String(targetChIdx);
+        currentChapterIndex = targetChIdx;
         currentChapterName = chapters[targetChIdx].chapter;
+        renderSubjectDrawerList();
         renderList(true);
         nowPlaying.textContent = foundVid.title;
         fsVideoTitle.textContent = foundVid.title;
@@ -3758,7 +4280,7 @@
 
   function fetchAppsScriptJsonp(url) {
     return new Promise((resolve, reject) => {
-      const cbName = "__neetVaultCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const cbName = "__kaccanaCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       const script = document.createElement("script");
       const timer = setTimeout(() => {
         cleanup();
@@ -3811,19 +4333,19 @@
     }
 
     const cachedRaw = localStorage.getItem(CACHE_KEY);
-    if (cachedRaw) {
+    if (cachedRaw && !forceRefresh) {
       try {
         applyVaultData(JSON.parse(cachedRaw));
       } catch (e) {}
     }
 
-    syncBtnLabel.textContent = "Syncing...";
+    syncBtnLabel.textContent = "Syncing Lectures...";
     syncBtn.disabled = true;
 
     try {
       const data = await fetchVaultPayload(forceRefresh);
       if (data.error === "INVALID_API_KEY") {
-        lockVault("API key was rejected by Apps Script. Please enter the current key.");
+        lockVault("Key was rejected by server. Please enter the current key.");
         return;
       }
       if (data.error) {
@@ -3844,50 +4366,23 @@
           mergeAndApplyAccountState(cloudRes.data, false);
         }
       }
+      if (forceRefresh) showToast("Lectures synced from Drive");
     } catch (err) {
       if (!chapters.length) {
-        lectureList.innerHTML = `<div class="status-msg">Could not reach Drive (${err.message}). Tap <b>Sync</b> to retry.</div>`;
+        lectureList.innerHTML = `<div class="status-msg">Could not reach Drive (${err.message}). Open Menu → Sync to retry.</div>`;
       }
     } finally {
-      syncBtnLabel.textContent = "Sync";
+      syncBtnLabel.textContent = "Sync Lectures from Drive";
       syncBtn.disabled = false;
     }
   }
 
-  // Filter Tabs
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.onclick = () => {
-      const nextFilter = btn.dataset.filter;
-      if (nextFilter === currentFilter) return;
-      scrollMemory[getScrollKey(currentChapterName, currentFilter)] = getListScrollTop();
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentFilter = nextFilter;
-      const savedScroll = scrollMemory[getScrollKey(currentChapterName, nextFilter)] || 0;
-      renderList(false, savedScroll);
-    };
-  });
-
-  // Material / Chapter Switcher
-  chapterSelect.onchange = () => {
-    scrollMemory[getScrollKey(currentChapterName, currentFilter)] = getListScrollTop();
-
-    const newIdx = parseInt(chapterSelect.value || "0", 10);
-    const nextChapterObj = chapters[newIdx];
-    currentChapterName = nextChapterObj ? nextChapterObj.chapter : "";
-
-    const savedScroll = scrollMemory[getScrollKey(currentChapterName, currentFilter)];
-    if (savedScroll !== undefined) {
-      renderList(false, savedScroll);
-    } else {
-      const rememberedVidId = chapterLastVideo[currentChapterName] || activeId;
-      const hasRememberedInChapter = rememberedVidId && nextChapterObj?.videos.some(v => v.id === rememberedVidId);
-      if (hasRememberedInChapter) {
-        renderList(true, 0, rememberedVidId);
-      } else {
-        renderList(false, 0);
-      }
-    }
+  starFilterBtn.onclick = () => {
+    scrollMemory[getScrollKey(currentChapterName, starredOnlyFilter)] = getListScrollTop();
+    starredOnlyFilter = !starredOnlyFilter;
+    starFilterBtn.classList.toggle("active", starredOnlyFilter);
+    const savedScroll = scrollMemory[getScrollKey(currentChapterName, starredOnlyFilter)] || 0;
+    renderList(false, savedScroll);
   };
 
   document.getElementById("theaterBtn").onclick = () => {
@@ -3898,12 +4393,23 @@
   document.addEventListener("keydown", (e) => {
     if (!sessionApiKey) return;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-    if (e.key === "Escape" && accountModalBackdrop.classList.contains("open")) {
-      e.preventDefault();
-      closeAccountModal();
-      return;
+    if (e.key === "Escape") {
+      if (navDrawer.classList.contains("open")) {
+        e.preventDefault();
+        closeNavDrawer();
+        return;
+      }
+      if (accountModalBackdrop.classList.contains("open")) {
+        e.preventDefault();
+        closeAccountModal();
+        return;
+      }
+      if (isInFullscreen()) {
+        e.preventDefault();
+        exitFullscreen();
+        return;
+      }
     }
-    if (e.key === "Escape" && isInFullscreen()) { e.preventDefault(); exitFullscreen(); }
     if (e.code === "Space" || e.key.toLowerCase() === "k") { e.preventDefault(); togglePlayPause(); }
     if (e.key.toLowerCase() === "f") { e.preventDefault(); toggleFullscreen(); }
     if (!e.altKey && e.key === "ArrowLeft" && isFinite(videoEl.duration)) {
@@ -3923,11 +4429,14 @@
   });
 
   searchInput.oninput = () => renderList(false, 0);
-  syncBtn.onclick = () => loadFromDrive(true);
+  syncBtn.onclick = () => {
+    closeNavDrawer();
+    loadFromDrive(true);
+  };
   document.getElementById("prevBtn").onclick = () => playAdjacent(-1);
   document.getElementById("nextBtn").onclick = () => playAdjacent(1);
 
-  // Boot Gate Check: Only unlock if this browser session already verified a key
+  // Boot Gate Check
   if (sessionApiKey) {
     unlockVaultWithKey(sessionApiKey);
   } else {
