@@ -1,0 +1,3938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Physics Vault">
+<title>Physics Vault — Mohit Agarwal Sir</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --surface-hover: #202026;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #fafafa;
+    --text-secondary: #a1a1aa;
+    --muted: #71717a;
+    --accent: #6366f1;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --accent-text: #a5b4fc;
+    --done: #10b981;
+    --star: #fbbf24;
+    --danger: #ef4444;
+    --radius: 14px;
+    --header-h: 53px;
+    --player-h: 320px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom, 24px);
+  }
+
+  body.fs-lock,
+  body.modal-open,
+  body.vault-locked {
+    overflow: hidden !important;
+  }
+
+  /* Locked State Blur & Interaction Block */
+  body.vault-locked header,
+  body.vault-locked main {
+    filter: blur(14px) brightness(0.45);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Full-Screen Session API Key Gate */
+  .api-gate-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: radial-gradient(circle at top, rgba(30, 27, 75, 0.65) 0%, rgba(9, 9, 11, 0.96) 72%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .api-gate-backdrop.unlocked {
+    display: none;
+  }
+
+  .api-gate-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 22px 20px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .api-gate-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .api-gate-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+  }
+
+  .api-gate-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .api-gate-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .api-gate-desc {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .api-gate-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* Pinned Top Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(9, 9, 11, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  @media (min-width: 600px) {
+    .header-inner {
+      padding: 11px 18px;
+      gap: 14px;
+    }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 3px 12px rgba(99, 102, 241, 0.35);
+  }
+
+  .brand-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 400px) {
+    h1 { font-size: 0.95rem; }
+  }
+
+  .brand-sub {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 600px) {
+    .header-right { gap: 10px; }
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-pct { display: none; }
+  @media (min-width: 520px) { .stat-pct { display: inline; } }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--done);
+    flex-shrink: 0;
+  }
+
+  .sync-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sync-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .sync-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .sync-label-text { display: none; }
+  @media (min-width: 440px) { .sync-label-text { display: inline; } }
+
+  .lock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .lock-btn:hover {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  /* Account / Avatar Header Button */
+  .account-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(99, 102, 241, 0.42);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .account-btn:hover { background: rgba(99, 102, 241, 0.26); }
+  .account-btn:active { transform: scale(0.96); }
+
+  .account-btn.signed-in {
+    padding: 0;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1.5px solid rgba(99, 102, 241, 0.7);
+    justify-content: center;
+  }
+
+  .header-avatar-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-avatar-wrap img,
+  .header-avatar-wrap svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cloud-badge-dot {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--done);
+    border: 1.5px solid var(--bg);
+  }
+
+  .cloud-badge-dot.syncing { background: var(--star); }
+
+  /* Slim Top Progress Hairline */
+  .top-progress-track {
+    width: 100%;
+    height: 2.5px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .top-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6366f1, #10b981);
+    transition: width 0.35s ease;
+  }
+
+  /* Main Layout Grid */
+  .main-grid {
+    max-width: 1420px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  @media (min-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1.6fr 1fr;
+      padding: 20px 18px;
+      gap: 20px;
+      align-items: start;
+    }
+    .main-grid.theater {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Sticky Player Column */
+  .player-col {
+    position: sticky;
+    top: var(--header-h, 53px);
+    z-index: 35;
+    background: var(--bg);
+  }
+
+  @media (min-width: 960px) {
+    .player-col {
+      top: calc(var(--header-h, 53px) + 16px);
+      background: transparent;
+    }
+    .main-grid.theater .player-col {
+      position: static;
+    }
+  }
+
+  .player-card {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 960px) {
+    .player-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  /* Video Stage */
+  .player-stage {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #000;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .main-grid.theater .player-stage {
+    padding-top: min(56.25%, 76vh);
+  }
+
+  /* Fullscreen Stage */
+  .player-stage.is-fullscreen,
+  .player-stage:fullscreen,
+  .player-stage:-webkit-full-screen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    padding-top: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    background: #000 !important;
+  }
+
+  .player-stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    object-fit: contain;
+  }
+
+  /* Minimal Top Bar inside Fullscreen */
+  .fs-top-bar {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 24;
+    padding: max(12px, env(safe-area-inset-top, 12px)) max(14px, env(safe-area-inset-right, 14px)) 24px max(14px, env(safe-area-inset-left, 14px));
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, transparent 100%);
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .player-stage.is-fullscreen .fs-top-bar,
+  .player-stage:fullscreen .fs-top-bar,
+  .player-stage:-webkit-full-screen .fs-top-bar {
+    display: flex;
+  }
+
+  .player-stage.is-fullscreen.controls-visible .fs-top-bar,
+  .player-stage.is-fullscreen.paused .fs-top-bar,
+  .player-stage.is-fullscreen:hover .fs-top-bar,
+  .player-stage:fullscreen.controls-visible .fs-top-bar,
+  .player-stage:fullscreen.paused .fs-top-bar,
+  .player-stage:fullscreen:hover .fs-top-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .fs-collapse-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .fs-collapse-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+  .fs-video-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Gesture Layer */
+  .gesture-layer {
+    position: absolute;
+    inset: 0 0 54px 0;
+    z-index: 12;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* YouTube-Style Center Play Button */
+  .center-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.94);
+    z-index: 15;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.48);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.14s ease, background 0.14s ease;
+  }
+
+  .center-play-btn:hover {
+    background: rgba(0, 0, 0, 0.68);
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  .center-play-btn:active {
+    background: rgba(0, 0, 0, 0.75);
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  .player-stage.has-video.paused.controls-visible:not(.overlay-open) .center-play-btn,
+  .player-stage.has-video.paused:hover:not(.overlay-open) .center-play-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* Subtle Skip / Speed / Resume Toast */
+  .stage-toast {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    transform: translate(-50%, 0) scale(0.95);
+    z-index: 25;
+    background: rgba(15, 15, 18, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .stage-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  /* Loading / Ready Overlay */
+  .stage-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    background: radial-gradient(circle at center, #141419 0%, #09090b 100%);
+    color: var(--text-secondary);
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2.5px solid rgba(255, 255, 255, 0.14);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Autoplay Next Overlay */
+  .upnext-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 28;
+    background: rgba(9, 9, 11, 0.92);
+    backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .upnext-overlay.show { display: flex; }
+
+  /* Bottom Video Control Bar */
+  .yt-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.52) 68%, transparent 100%);
+    padding: 18px 10px 7px 10px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .player-stage.is-fullscreen .yt-controls,
+  .player-stage:fullscreen .yt-controls,
+  .player-stage:-webkit-full-screen .yt-controls {
+    padding: 24px max(16px, env(safe-area-inset-right, 16px)) max(12px, env(safe-area-inset-bottom, 12px)) max(16px, env(safe-area-inset-left, 16px));
+    gap: 8px;
+  }
+
+  .player-stage.has-video:not(.overlay-open) .yt-controls {
+    display: flex;
+  }
+
+  .player-stage.has-video:not(.overlay-open).controls-visible .yt-controls,
+  .player-stage.has-video:not(.overlay-open):hover .yt-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Seek Bar */
+  .seek-wrap {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .seek-track {
+    position: relative;
+    width: 100%;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    transition: height 0.12s ease;
+  }
+
+  .seek-wrap:hover .seek-track { height: 5px; }
+
+  .seek-buffer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: rgba(255, 255, 255, 0.42);
+    border-radius: 999px;
+  }
+
+  .seek-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  .seek-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+  }
+
+  .seek-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* Bottom Control Row */
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .ctrl-left, .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .player-stage.is-fullscreen .ctrl-left,
+  .player-stage.is-fullscreen .ctrl-right,
+  .player-stage:fullscreen .ctrl-left,
+  .player-stage:fullscreen .ctrl-right {
+    gap: 8px;
+  }
+
+  .svg-btn {
+    background: transparent;
+    border: 0;
+    color: #f4f4f5;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+  }
+
+  .svg-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  .svg-btn:active { transform: scale(0.9); }
+
+  .svg-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .player-stage.is-fullscreen .svg-btn,
+  .player-stage:fullscreen .svg-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .player-stage.is-fullscreen .svg-btn svg,
+  .player-stage:fullscreen .svg-btn svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .time-text {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: #e4e4e7;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: 3px;
+    letter-spacing: -0.01em;
+  }
+
+  .player-stage.is-fullscreen .time-text,
+  .player-stage:fullscreen .time-text {
+    font-size: 0.88rem;
+    margin-left: 6px;
+  }
+
+  /* YouTube Mobile Settings & Speed Bottom Sheet */
+  .yt-sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .yt-sheet-backdrop.open { display: flex; }
+
+  .yt-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    color: #0f0f0f;
+    border-radius: 18px;
+    padding: 10px 16px 16px 16px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    animation: sheetUp 0.16s ease-out;
+  }
+
+  @keyframes sheetUp {
+    from { transform: translateY(14px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .yt-sheet-handle {
+    width: 38px;
+    height: 4px;
+    background: #d4d4d8;
+    border-radius: 999px;
+    margin: 0 auto 10px auto;
+  }
+
+  .yt-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 11px 6px;
+    border-radius: 10px;
+    color: #0f0f0f;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .yt-menu-row:hover { background: #f4f4f5; }
+
+  .yt-menu-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .yt-menu-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #606060;
+    font-size: 0.9rem;
+  }
+
+  .yt-speed-view {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .yt-speed-view.active { display: flex; }
+
+  .yt-speed-readout {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f0f0f;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .yt-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 0 4px;
+  }
+
+  .yt-circle-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: #f2f2f2;
+    color: #0f0f0f;
+    font-size: 1.3rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .yt-circle-btn:hover { background: #e5e5e5; }
+
+  .yt-range {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 3.5px;
+    background: #d4d4d8;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .yt-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #0f0f0f;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .yt-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: #0f0f0f;
+    cursor: pointer;
+  }
+
+  .yt-pills-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .yt-pill-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .yt-speed-pill {
+    width: 100%;
+    height: 34px;
+    border-radius: 999px;
+    border: 0;
+    background: #f2f2f2;
+    color: #0f0f0f;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .yt-speed-pill.active {
+    background: #0f0f0f;
+    color: #ffffff;
+  }
+
+  .yt-pill-sub {
+    font-size: 0.7rem;
+    color: #606060;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* Lecture Info & Action Bar Below Player */
+  .player-details {
+    padding: 9px 12px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (min-width: 960px) {
+    .player-details {
+      padding: 12px 14px 14px 14px;
+      gap: 11px;
+    }
+  }
+
+  .now-playing {
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: var(--text);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 960px) {
+    .now-playing {
+      font-size: 0.98rem;
+      white-space: normal;
+    }
+  }
+
+  .controls-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (min-width: 960px) {
+    .controls-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  }
+
+  .toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #27272a;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    left: 2px;
+    bottom: 2px;
+    background: #d4d4d8;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  .switch input:checked + .slider {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .switch input:checked + .slider::before {
+    transform: translateX(15px);
+    background: #ffffff;
+  }
+
+  .action-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .action-pills {
+      display: flex;
+      width: auto;
+      gap: 8px;
+    }
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 960px) {
+    .pill-btn {
+      height: 38px;
+      font-size: 0.84rem;
+    }
+  }
+
+  .pill-btn:hover {
+    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .pill-btn:active { transform: scale(0.98); }
+
+  .pill-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .pill-btn.accent {
+    background: var(--accent-soft);
+    border-color: rgba(99, 102, 241, 0.42);
+    color: var(--accent-text);
+  }
+
+  .pill-btn.accent:hover:not(:disabled) { background: rgba(99, 102, 241, 0.25); }
+
+  .pill-btn.danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .theater-btn { display: none; }
+  @media (min-width: 960px) { .theater-btn { display: inline-flex; } }
+
+  /* Playlist Column */
+  .list-col {
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  @media (min-width: 960px) {
+    .list-col {
+      padding: 0;
+      gap: 12px;
+    }
+  }
+
+  /* Pinned Filter & Search Wrapper */
+  .filters-sticky-wrap {
+    position: sticky;
+    top: calc(var(--header-h, 53px) + var(--player-h, 320px));
+    z-index: 25;
+    background: var(--bg);
+    padding: 8px 0 6px 0;
+  }
+
+  @media (min-width: 960px) {
+    .filters-sticky-wrap {
+      position: sticky;
+      top: calc(var(--header-h, 53px) + 16px);
+      padding: 0;
+    }
+  }
+
+  .filters-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (min-width: 960px) {
+    .filters-card {
+      padding: 12px;
+      gap: 10px;
+      box-shadow: none;
+    }
+  }
+
+  .select-wrap { position: relative; }
+
+  select, input[type="text"], input[type="password"] {
+    width: 100%;
+    height: 38px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 0 12px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease;
+  }
+
+  @media (min-width: 960px) {
+    select, input[type="text"], input[type="password"] {
+      height: 42px;
+      padding: 0 13px;
+      font-size: 0.88rem;
+    }
+  }
+
+  select:focus, input[type="text"]:focus, input[type="password"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    height: 29px;
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  @media (min-width: 960px) {
+    .tab-btn {
+      height: 32px;
+      font-size: 0.82rem;
+    }
+  }
+
+  .tab-btn.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .lecture-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  @media (min-width: 960px) {
+    .lecture-list {
+      max-height: calc(100vh - 240px);
+      overflow-y: auto;
+      padding-right: 4px;
+      padding-top: 0;
+    }
+    .main-grid.theater .lecture-list {
+      max-height: 55vh;
+    }
+  }
+
+  .lecture-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    background: var(--surface);
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .lecture-item:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+
+  .lecture-item.active {
+    border-color: rgba(99, 102, 241, 0.55);
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.14) 0%, var(--surface) 100%);
+  }
+
+  .lecture-item.watched .title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .check-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  input[type="checkbox"].watch-cb {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--done);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-word;
+    line-height: 1.38;
+  }
+
+  .resume-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(99, 102, 241, 0.16);
+    color: var(--accent-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .star-btn {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: 1.2rem;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .star-btn.starred { color: var(--star); }
+  .star-btn:hover { background: var(--surface-hover); }
+
+  .status-msg {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  /* Account & Profile Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  .modal-close:hover {
+    background: var(--surface-hover);
+    color: #fff;
+  }
+
+  .auth-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .auth-switch-btn {
+    height: 32px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .auth-switch-btn.active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .pw-wrap input { padding-right: 40px; }
+
+  .pw-eye {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    display: inline-flex;
+  }
+
+  /* Avatar Picker */
+  .avatar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .avatar-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar-preview-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-preview-circle img,
+  .avatar-preview-circle svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .avatar-mode-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mini-pill {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mini-pill.active {
+    background: var(--accent-soft);
+    border-color: rgba(99, 102, 241, 0.5);
+    color: var(--accent-text);
+  }
+
+  .default-avatars-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .avatar-choice {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    padding: 0;
+    border: 2px solid transparent;
+    background: var(--bg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  .avatar-choice:hover { transform: scale(1.06); }
+  .avatar-choice.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+  }
+
+  .avatar-choice svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .auth-msg {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .auth-msg.error {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .auth-msg.ok {
+    display: block;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+
+  .profile-summary-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .sync-status-line {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body class="vault-locked">
+
+<!-- Full-Screen Session API Key Gate -->
+<div class="api-gate-backdrop" id="apiGateBackdrop" role="dialog" aria-modal="true" aria-labelledby="apiGateTitle">
+  <div class="api-gate-card">
+    <div class="api-gate-header">
+      <div class="api-gate-icon" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="api-gate-title" id="apiGateTitle">Physics Vault Access</h2>
+        <div class="api-gate-sub">Mohit Agarwal Sir • Private Portal</div>
+      </div>
+    </div>
+
+    <p class="api-gate-desc">
+      Enter the authorized <strong>Google Drive API Key</strong> to unlock the lecture index, video streams, and cloud progress sync.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label" for="apiKeyInput">Google Drive API Key</label>
+      <div class="pw-wrap">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false">
+        <button class="pw-eye" id="toggleApiKeyVisBtn" type="button" aria-label="Show or hide API key">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="auth-msg" id="apiGateMsgBox"></div>
+
+    <button class="pill-btn accent" id="unlockVaultBtn" type="button" style="height:42px;width:100%;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+      </svg>
+      <span id="unlockVaultBtnText">Unlock Physics Vault</span>
+    </button>
+
+    <div class="api-gate-note">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <span>For security, your key is kept in <strong>session memory only</strong> and will be cleared automatically when you close this browser.</span>
+    </div>
+  </div>
+</div>
+
+<header id="siteHeader">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <h1>Physics Vault</h1>
+        <span class="brand-sub">Mohit Agarwal Sir</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="stat-pill" title="Completed lectures">
+        <span class="stat-dot"></span>
+        <span id="progressCount">0/0</span><span class="stat-pct" id="progressPct">&nbsp;(0%)</span>
+      </div>
+
+      <button class="sync-btn" id="syncBtn" title="Refresh lecture list from Drive">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span class="sync-label-text" id="syncBtnLabel">Sync</span>
+      </button>
+
+      <button class="lock-btn" id="lockVaultBtn" type="button" title="Lock Vault & Clear Session API Key" aria-label="Lock Vault">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </button>
+
+      <button class="account-btn" id="accountBtn" type="button" title="Account & Cloud Progress Sync">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Sign In</span>
+      </button>
+    </div>
+  </div>
+  <div class="top-progress-track">
+    <div class="top-progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<main class="main-grid" id="mainGrid">
+  <section class="player-col" id="playerCol">
+    <div class="player-card">
+      <div class="player-stage paused controls-visible overlay-open" id="playerStage">
+        <video id="videoEl" playsinline preload="metadata"></video>
+
+        <!-- Minimal Top Bar in Fullscreen -->
+        <div class="fs-top-bar" id="fsTopBar">
+          <button class="fs-collapse-btn" id="exitFsBtn" type="button" title="Exit Fullscreen">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <span class="fs-video-title" id="fsVideoTitle">No lecture selected</span>
+        </div>
+
+        <!-- Double-Tap Fullscreen & Single-Tap Controls Layer -->
+        <div class="gesture-layer" id="gestureLayer"></div>
+
+        <!-- YouTube-Style Center Play Button -->
+        <button class="center-play-btn" id="centerPlayBtn" type="button" aria-label="Play video">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff" style="margin-left: 3px;">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+
+        <!-- Action / Speed / Resume Toast -->
+        <div class="stage-toast" id="stageToast"></div>
+
+        <!-- Loading / Ready Overlay -->
+        <div class="stage-overlay" id="stageOverlay">
+          <div id="overlayTitle" style="font-weight:600;color:var(--text);font-size:0.96rem;">Select a Lecture</div>
+          <div id="overlaySub" style="font-size:0.84rem;max-width:320px;">Choose any lecture from the playlist below to begin streaming.</div>
+          <button class="pill-btn accent" id="resumeLastBtn" style="display:none;margin-top:4px;">Resume Last Lecture</button>
+        </div>
+
+        <!-- Autoplay Next Countdown Overlay -->
+        <div class="upnext-overlay" id="upnextOverlay">
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);font-weight:700;">Up Next</div>
+          <div id="upnextTitle" style="font-weight:600;font-size:0.95rem;max-width:400px;color:#fff;"></div>
+          <div id="upnextTimerText" style="font-size:0.84rem;color:var(--text-secondary);">Playing in 3s...</div>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="pill-btn" id="cancelUpnextBtn">Cancel</button>
+            <button class="pill-btn accent" id="playUpnextNowBtn">Play Now</button>
+          </div>
+        </div>
+
+        <!-- YouTube Settings & Speed Bottom Sheet -->
+        <div class="yt-sheet-backdrop" id="ytSheetBackdrop">
+          <div class="yt-sheet" id="ytSheet">
+            <div class="yt-sheet-handle"></div>
+
+            <!-- View 1: Settings Menu -->
+            <div id="ytSettingsView">
+              <button class="yt-menu-row" id="openSpeedSheetBtn" type="button">
+                <span class="yt-menu-left">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+                    <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="#0f0f0f" stroke="none"/>
+                  </svg>
+                  <span>Playback speed</span>
+                </span>
+                <span class="yt-menu-right">
+                  <span id="settingsSpeedValue">Normal</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <!-- View 2: YouTube Speed Slider & Pills -->
+            <div class="yt-speed-view" id="ytSpeedView">
+              <div class="yt-speed-readout" id="speedBigReadout">1.00x</div>
+
+              <div class="yt-slider-row">
+                <button class="yt-circle-btn" id="speedMinusBtn" type="button" aria-label="Decrease speed">−</button>
+                <input type="range" class="yt-range" id="speedSlider" min="0.25" max="3" step="0.05" value="1">
+                <button class="yt-circle-btn" id="speedPlusBtn" type="button" aria-label="Increase speed">+</button>
+              </div>
+
+              <div class="yt-pills-row">
+                <div class="yt-pill-col">
+                  <button class="yt-speed-pill" data-speed="1" type="button">1.0</button>
+                  <span class="yt-pill-sub">Normal</span>
+                </div>
+                <div class="yt-pill-col">
+                  <button class="yt-speed-pill" data-speed="1.2" type="button">1.2</button>
+                </div>
+                <div class="yt-pill-col">
+                  <button class="yt-speed-pill" data-speed="1.25" type="button">1.25</button>
+                </div>
+                <div class="yt-pill-col">
+                  <button class="yt-speed-pill" data-speed="1.5" type="button">1.5</button>
+                </div>
+                <div class="yt-pill-col">
+                  <button class="yt-speed-pill" data-speed="2" type="button">2.0</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Controls -->
+        <div class="yt-controls" id="ytControls">
+          <div class="seek-wrap">
+            <div class="seek-track">
+              <div class="seek-buffer" id="seekBuffer"></div>
+              <div class="seek-fill" id="seekFill"></div>
+              <div class="seek-thumb" id="seekThumb"></div>
+            </div>
+            <input type="range" class="seek-input" id="seekInput" min="0" max="1000" value="0" aria-label="Seek video">
+          </div>
+
+          <div class="ctrl-row">
+            <!-- Left: Play/Pause, Speaker, Time -->
+            <div class="ctrl-left">
+              <button class="svg-btn" id="playPauseBtn" type="button" title="Play / Pause">
+                <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
+
+              <button class="svg-btn" id="muteBtn" type="button" title="Mute / Unmute">
+                <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+
+              <span class="time-text" id="timeDisplay">0:00 / 0:00</span>
+            </div>
+
+            <!-- Right: Circular 10s Rewind, Circular 10s Forward, Settings Gear, Fullscreen -->
+            <div class="ctrl-right">
+              <button class="svg-btn" id="rewindBtn" type="button" title="Rewind 10s">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                </svg>
+              </button>
+
+              <button class="svg-btn" id="forwardBtn" type="button" title="Forward 10s">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                  <path d="M21 3v5h-5"/>
+                  <text x="12" y="15.2" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, sans-serif">10</text>
+                </svg>
+              </button>
+
+              <button class="svg-btn" id="settingsBtn" type="button" title="Playback Speed">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+                </svg>
+              </button>
+
+              <button class="svg-btn" id="fullscreenBtn" type="button" title="Fullscreen">
+                <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9"/>
+                  <polyline points="9 21 3 21 3 15"/>
+                  <line x1="21" y1="3" x2="14" y2="10"/>
+                  <line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lecture Title & Action Controls -->
+      <div class="player-details">
+        <div class="now-playing" id="nowPlaying">No lecture selected</div>
+
+        <div class="controls-strip">
+          <div class="toggle-group">
+            <label class="switch-label" title="Start playing automatically when selecting a lecture">
+              <span class="switch">
+                <input type="checkbox" id="autoplayToggle" checked>
+                <span class="slider"></span>
+              </span>
+              <span>Autoplay</span>
+            </label>
+
+            <label class="switch-label" title="Automatically play next lecture when finished">
+              <span class="switch">
+                <input type="checkbox" id="autoplayNextToggle" checked>
+                <span class="slider"></span>
+              </span>
+              <span>Autoplay Next</span>
+            </label>
+          </div>
+
+          <div class="action-pills">
+            <button class="pill-btn" id="prevBtn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+              </svg>
+              <span>Prev</span>
+            </button>
+
+            <button class="pill-btn" id="nextBtn" type="button">
+              <span>Next</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+              </svg>
+            </button>
+
+            <button class="pill-btn theater-btn" id="theaterBtn" type="button">Theater</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playlist Column -->
+  <section class="list-col">
+    <div class="filters-sticky-wrap">
+      <div class="filters-card">
+        <div class="select-wrap">
+          <select id="chapterSelect" aria-label="Select section"></select>
+        </div>
+        <input type="text" id="searchInput" placeholder="Search lecture or topic (e.g. Vector, Nuclei, Lecture - 15)...">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-filter="all">All</button>
+          <button class="tab-btn" data-filter="unwatched">Unwatched</button>
+          <button class="tab-btn" data-filter="starred">Starred ★</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lecture-list" id="lectureList">
+      <div class="status-msg">Enter your API key to unlock and sync lectures...</div>
+    </div>
+  </section>
+</main>
+
+<!-- Account & Cloud Sync Modal -->
+<div class="modal-backdrop" id="accountModalBackdrop">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-top">
+      <h2 class="modal-title" id="accountModalTitle">Cloud Account</h2>
+      <button class="modal-close" id="closeAccountModalBtn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Signed-Out View -->
+    <div id="authLoggedOutView" style="display:flex;flex-direction:column;gap:12px;">
+      <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);">
+        Create an account to save your watched lectures, starred notes, and exact playback timestamps to Google Drive across all your devices.
+      </p>
+
+      <div class="auth-switch">
+        <button class="auth-switch-btn active" id="authModeLoginBtn" type="button">Sign In</button>
+        <button class="auth-switch-btn" id="authModeRegisterBtn" type="button">Create Account</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="authUsernameInput">Username</label>
+        <input type="text" id="authUsernameInput" placeholder="Enter username (e.g. mohit_neet)" autocomplete="username">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="authPasswordInput">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="authPasswordInput" placeholder="Enter password (min 4 chars)" autocomplete="current-password">
+          <button class="pw-eye" id="togglePwVisBtn" type="button" aria-label="Show or hide password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Picture Picker During Account Creation -->
+      <div class="avatar-section" id="registerAvatarSection" style="display:none;">
+        <div class="field-label">Choose Profile Picture</div>
+        <div class="avatar-preview-row">
+          <div class="avatar-preview-circle" id="regAvatarPreview"></div>
+          <div class="avatar-mode-pills">
+            <button class="mini-pill active" id="regChooseDefaultBtn" type="button">Default Avatars</button>
+            <label class="mini-pill" style="cursor:pointer;">
+              <span>Upload Photo</span>
+              <input type="file" id="regCustomAvatarInput" accept="image/*" style="display:none;">
+            </label>
+          </div>
+        </div>
+        <div class="default-avatars-grid" id="regDefaultAvatarsGrid"></div>
+      </div>
+
+      <div class="auth-msg" id="authMsgBox"></div>
+
+      <button class="pill-btn accent" id="authSubmitBtn" type="button" style="height:40px;width:100%;">Sign In &amp; Sync</button>
+    </div>
+
+    <!-- Signed-In Profile View -->
+    <div id="authLoggedInView" style="display:none;flex-direction:column;gap:12px;">
+      <div class="profile-summary-box">
+        <div class="avatar-preview-circle" id="profileAvatarDisplay"></div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:0.98rem;color:var(--text);" id="profileUsernameDisplay">@user</div>
+          <div class="sync-status-line">
+            <span class="stat-dot" id="modalSyncDot"></span>
+            <span id="modalSyncStatusText">Progress synced to cloud</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="avatar-section">
+        <div class="field-label">Profile Picture (Default or Personal)</div>
+        <div class="avatar-mode-pills">
+          <button class="mini-pill active" id="profChooseDefaultBtn" type="button">Default Avatars</button>
+          <label class="mini-pill" style="cursor:pointer;">
+            <span>Upload Personal Photo</span>
+            <input type="file" id="profCustomAvatarInput" accept="image/*" style="display:none;">
+          </label>
+        </div>
+        <div class="default-avatars-grid" id="profDefaultAvatarsGrid"></div>
+      </div>
+
+      <div class="auth-msg" id="profileMsgBox"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="pill-btn accent" id="forceCloudSyncBtn" type="button">Sync Progress Now</button>
+        <button class="pill-btn danger" id="signOutBtn" type="button">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1Kf09WgNd8RfX55DFkRxmtfTmWPoSD2C1p0dkmb9CihiiISrD_r1IJqqR5ncNNBEakQ/exec";
+  const API_KEY_SESSION_STORAGE = "neet_en_drive_api_key_session_v1";
+
+  const CACHE_KEY = "neet_en_vault_cache_v4";
+  const WATCHED_KEY = "neet_en_watched_v2";
+  const STARRED_KEY = "neet_en_starred_v1";
+  const LAST_ID_KEY = "neet_en_last_id";
+  const SPEED_KEY = "neet_en_playback_speed_v1";
+  const AUTOPLAY_KEY = "neet_en_autoplay_v1";
+  const AUTOPLAY_NEXT_KEY = "neet_en_autoplay_next_v1";
+  const VIDEO_POS_KEY = "neet_en_video_positions_v1";
+  const CHAPTER_LAST_KEY = "neet_en_chapter_last_v1";
+  const LAST_CHAPTER_KEY = "neet_en_last_chapter_v1";
+  const SESSION_KEY = "neet_en_active_session_v1";
+
+  // 8 Built-In Default Vector Avatars
+  const DEFAULT_AVATARS = [
+    {
+      id: "atom",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" fill="url(#g1)"/><circle cx="32" cy="32" r="4.5" fill="#fff"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="20" ry="8" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(90 32 32)"/></svg>`
+    },
+    {
+      id: "rocket",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="64" height="64" fill="url(#g2)"/><path d="M32 13c7 5 11 14 11 23l-5 5H26l-5-5c0-9 4-18 11-23z" fill="#fff"/><circle cx="32" cy="28" r="4" fill="#0284c7"/><path d="M21 36l-5 7 7-2zm22 0l5 7-7-2zM28 43h8l-4 8z" fill="#bae6fd"/></svg>`
+    },
+    {
+      id: "saturn",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" fill="url(#g3)"/><circle cx="32" cy="32" r="12" fill="#fde68a"/><ellipse cx="32" cy="32" rx="24" ry="7" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-24 32 32)"/></svg>`
+    },
+    {
+      id: "bolt",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="64" height="64" fill="url(#g4)"/><polygon points="35,12 18,35 31,35 28,52 46,29 33,29" fill="#fff"/></svg>`
+    },
+    {
+      id: "wave",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><rect width="64" height="64" fill="url(#g5)"/><path d="M10 32c5-14 11-14 16 0s11 14 16 0 11-14 12-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="32" x2="54" y2="32" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="3 3"/></svg>`
+    },
+    {
+      id: "prism",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs><rect width="64" height="64" fill="url(#g6)"/><polygon points="32,14 14,48 50,48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><line x1="8" y1="35" x2="23" y2="31" stroke="#f8fafc" stroke-width="2.5"/><line x1="41" y1="31" x2="56" y2="26" stroke="#f43f5e" stroke-width="2.5"/><line x1="42" y1="34" x2="56" y2="34" stroke="#facc15" stroke-width="2.5"/><line x1="43" y1="37" x2="56" y2="42" stroke="#38bdf8" stroke-width="2.5"/></svg>`
+    },
+    {
+      id: "magnet",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" fill="url(#g7)"/><path d="M20 18v15a12 12 0 0 0 24 0V18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="butt"/><rect x="16.5" y="14" width="7" height="6" fill="#f43f5e"/><rect x="40.5" y="14" width="7" height="6" fill="#38bdf8"/></svg>`
+    },
+    {
+      id: "scholar",
+      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g8)"/><polygon points="32,16 10,27 32,38 54,27" fill="#fff"/><path d="M18 32v10c0 4 6 7 14 7s14-3 14-7V32" fill="none" stroke="#e0f2fe" stroke-width="3"/></svg>`
+    }
+  ];
+
+  // App State
+  let sessionApiKey = sessionStorage.getItem(API_KEY_SESSION_STORAGE) || "";
+  let watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || "{}");
+  let starred = JSON.parse(localStorage.getItem(STARRED_KEY) || "{}");
+  let videoPositions = JSON.parse(localStorage.getItem(VIDEO_POS_KEY) || "{}");
+  let chapterLastVideo = JSON.parse(localStorage.getItem(CHAPTER_LAST_KEY) || "{}");
+  let lastActiveChapter = localStorage.getItem(LAST_CHAPTER_KEY) || "";
+  let activeId = localStorage.getItem(LAST_ID_KEY) || null;
+  let savedSpeed = parseFloat(localStorage.getItem(SPEED_KEY) || "1") || 1;
+  let autoplayEnabled = localStorage.getItem(AUTOPLAY_KEY) !== "false";
+  let autoplayNextEnabled = localStorage.getItem(AUTOPLAY_NEXT_KEY) !== "false";
+
+  let currentFilter = "all";
+  let currentChapterName = "";
+  let scrollMemory = {};
+  let chapters = [];
+  let currentVideoObj = null;
+  let upnextInterval = null;
+  let controlsHideTimer = null;
+  let toastTimer = null;
+
+  // Account & Cloud Sync State
+  let currentSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  let authMode = "login";
+  let selectedRegAvatar = { type: "default", id: "atom", dataUrl: "" };
+  let cloudSyncTimer = null;
+  let lastPositionSaveAt = 0;
+  let pendingResumeSeekTime = null;
+  let isCloudSyncing = false;
+
+  // API Gate DOM Elements
+  const apiGateBackdrop = document.getElementById("apiGateBackdrop");
+  const apiKeyInput = document.getElementById("apiKeyInput");
+  const toggleApiKeyVisBtn = document.getElementById("toggleApiKeyVisBtn");
+  const apiGateMsgBox = document.getElementById("apiGateMsgBox");
+  const unlockVaultBtn = document.getElementById("unlockVaultBtn");
+  const unlockVaultBtnText = document.getElementById("unlockVaultBtnText");
+  const lockVaultBtn = document.getElementById("lockVaultBtn");
+
+  // Main DOM Elements
+  const siteHeader = document.getElementById("siteHeader");
+  const playerCol = document.getElementById("playerCol");
+  const mainGrid = document.getElementById("mainGrid");
+  const playerStage = document.getElementById("playerStage");
+  const videoEl = document.getElementById("videoEl");
+  const gestureLayer = document.getElementById("gestureLayer");
+  const centerPlayBtn = document.getElementById("centerPlayBtn");
+  const stageToast = document.getElementById("stageToast");
+  const stageOverlay = document.getElementById("stageOverlay");
+  const resumeLastBtn = document.getElementById("resumeLastBtn");
+  const upnextOverlay = document.getElementById("upnextOverlay");
+  const upnextTitle = document.getElementById("upnextTitle");
+  const upnextTimerText = document.getElementById("upnextTimerText");
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const playPauseIcon = document.getElementById("playPauseIcon");
+  const seekBuffer = document.getElementById("seekBuffer");
+  const seekFill = document.getElementById("seekFill");
+  const seekThumb = document.getElementById("seekThumb");
+  const seekInput = document.getElementById("seekInput");
+  const timeDisplay = document.getElementById("timeDisplay");
+  const muteBtn = document.getElementById("muteBtn");
+  const muteIcon = document.getElementById("muteIcon");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const fsIcon = document.getElementById("fsIcon");
+  const fsVideoTitle = document.getElementById("fsVideoTitle");
+  const ytSheetBackdrop = document.getElementById("ytSheetBackdrop");
+  const ytSettingsView = document.getElementById("ytSettingsView");
+  const ytSpeedView = document.getElementById("ytSpeedView");
+  const settingsSpeedValue = document.getElementById("settingsSpeedValue");
+  const speedBigReadout = document.getElementById("speedBigReadout");
+  const speedSlider = document.getElementById("speedSlider");
+  const autoplayToggle = document.getElementById("autoplayToggle");
+  const autoplayNextToggle = document.getElementById("autoplayNextToggle");
+  const nowPlaying = document.getElementById("nowPlaying");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const searchInput = document.getElementById("searchInput");
+  const lectureList = document.getElementById("lectureList");
+  const progressFill = document.getElementById("progressFill");
+  const progressCount = document.getElementById("progressCount");
+  const progressPct = document.getElementById("progressPct");
+  const syncBtn = document.getElementById("syncBtn");
+  const syncBtnLabel = document.getElementById("syncBtnLabel");
+  const accountBtn = document.getElementById("accountBtn");
+
+  // Modal Elements
+  const accountModalBackdrop = document.getElementById("accountModalBackdrop");
+  const authLoggedOutView = document.getElementById("authLoggedOutView");
+  const authLoggedInView = document.getElementById("authLoggedInView");
+  const authUsernameInput = document.getElementById("authUsernameInput");
+  const authPasswordInput = document.getElementById("authPasswordInput");
+  const registerAvatarSection = document.getElementById("registerAvatarSection");
+  const regAvatarPreview = document.getElementById("regAvatarPreview");
+  const regDefaultAvatarsGrid = document.getElementById("regDefaultAvatarsGrid");
+  const authMsgBox = document.getElementById("authMsgBox");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+  const profileAvatarDisplay = document.getElementById("profileAvatarDisplay");
+  const profileUsernameDisplay = document.getElementById("profileUsernameDisplay");
+  const modalSyncDot = document.getElementById("modalSyncDot");
+  const modalSyncStatusText = document.getElementById("modalSyncStatusText");
+  const profDefaultAvatarsGrid = document.getElementById("profDefaultAvatarsGrid");
+  const profileMsgBox = document.getElementById("profileMsgBox");
+
+  // =========================================================
+  // Session-Only API Key Gate Logic (Locks on Every New Browser)
+  // =========================================================
+  function lockVault(reasonMessage = "") {
+    sessionApiKey = "";
+    sessionStorage.removeItem(API_KEY_SESSION_STORAGE);
+    try {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    } catch (e) {}
+    currentVideoObj = null;
+    playerStage.classList.remove("has-video");
+    document.body.classList.add("vault-locked");
+    apiGateBackdrop.classList.remove("unlocked");
+    apiKeyInput.value = "";
+    if (reasonMessage) {
+      apiGateMsgBox.textContent = reasonMessage;
+      apiGateMsgBox.className = "auth-msg error";
+    } else {
+      apiGateMsgBox.className = "auth-msg";
+    }
+    setTimeout(() => apiKeyInput.focus(), 60);
+  }
+
+  function unlockVaultWithKey(validKey) {
+    sessionApiKey = validKey.trim();
+    sessionStorage.setItem(API_KEY_SESSION_STORAGE, sessionApiKey);
+    apiGateBackdrop.classList.add("unlocked");
+    document.body.classList.remove("vault-locked");
+    apiGateMsgBox.className = "auth-msg";
+    syncStickyOffsets();
+    loadFromDrive(false);
+  }
+
+  async function verifyKeyWithAppsScript(candidateKey) {
+    const verifyUrl = `${APPS_SCRIPT_URL}?action=verify&key=${encodeURIComponent(candidateKey)}`;
+    try {
+      const res = await fetch(verifyUrl, { redirect: "follow" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok === true) {
+          return { ok: true, rootFolderId: data.rootFolderId || "" };
+        }
+        return { ok: false, error: data?.error || "INVALID_API_KEY" };
+      }
+    } catch (e) {}
+
+    // JSONP fallback if fetch is blocked by CORS
+    try {
+      const data = await fetchAppsScriptJsonp(verifyUrl);
+      if (data && data.ok === true) {
+        return { ok: true, rootFolderId: data.rootFolderId || "" };
+      }
+      return { ok: false, error: data?.error || "INVALID_API_KEY" };
+    } catch (err) {
+      return { ok: false, error: "Could not reach Apps Script backend to verify key." };
+    }
+  }
+
+  async function verifyKeyWithGoogleDrive(candidateKey, rootFolderId) {
+    if (!rootFolderId) return { ok: true };
+    try {
+      const res = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(rootFolderId)}?fields=id&key=${encodeURIComponent(candidateKey)}`
+      );
+      const data = await res.json();
+      if (data && data.error) {
+        const rawMsg = data.error.message || "Google Drive rejected this API key.";
+        if (/permission|not found|insufficient/i.test(rawMsg)) {
+          return {
+            ok: false,
+            error: "Your Physics Drive folder is still Restricted. Open Google Drive, share the folder as 'Anyone with the link' (Viewer), and try again."
+          };
+        }
+        return { ok: false, error: `Google Drive API error: ${rawMsg}` };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: "Network error while verifying key with Google Drive." };
+    }
+  }
+
+  async function handleUnlockAttempt() {
+    const candidate = apiKeyInput.value.trim();
+    if (!candidate) {
+      apiGateMsgBox.textContent = "Please enter your Google Drive API key.";
+      apiGateMsgBox.className = "auth-msg error";
+      apiKeyInput.focus();
+      return;
+    }
+
+    unlockVaultBtn.disabled = true;
+    unlockVaultBtnText.textContent = "Verifying Key...";
+    apiGateMsgBox.className = "auth-msg";
+
+    try {
+      // 1. Verify against Google Apps Script and retrieve ROOT_FOLDER_ID
+      const scriptCheck = await verifyKeyWithAppsScript(candidate);
+      if (!scriptCheck.ok) {
+        apiGateMsgBox.textContent = scriptCheck.error === "INVALID_API_KEY"
+          ? "Access denied: Invalid API key."
+          : scriptCheck.error;
+        apiGateMsgBox.className = "auth-msg error";
+        return;
+      }
+
+      // 2. Verify key & folder access directly against Google Drive API
+      const driveCheck = await verifyKeyWithGoogleDrive(candidate, scriptCheck.rootFolderId);
+      if (!driveCheck.ok) {
+        apiGateMsgBox.textContent = driveCheck.error;
+        apiGateMsgBox.className = "auth-msg error";
+        return;
+      }
+
+      unlockVaultWithKey(candidate);
+    } finally {
+      unlockVaultBtn.disabled = false;
+      unlockVaultBtnText.textContent = "Unlock Physics Vault";
+    }
+  }
+
+  toggleApiKeyVisBtn.onclick = () => {
+    apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
+  };
+
+  unlockVaultBtn.onclick = handleUnlockAttempt;
+
+  apiKeyInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleUnlockAttempt();
+    }
+  });
+
+  lockVaultBtn.onclick = () => {
+    lockVault("Session locked. Enter the API key again to unlock.");
+  };
+
+  // =========================================================
+  // Sticky Offset & Scroll Helpers
+  // =========================================================
+  function syncStickyOffsets() {
+    if (siteHeader) {
+      document.documentElement.style.setProperty("--header-h", `${siteHeader.offsetHeight}px`);
+    }
+    if (playerCol && !isInFullscreen()) {
+      document.documentElement.style.setProperty("--player-h", `${playerCol.offsetHeight}px`);
+    }
+  }
+  syncStickyOffsets();
+  window.addEventListener("resize", syncStickyOffsets);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(syncStickyOffsets);
+    if (siteHeader) ro.observe(siteHeader);
+    if (playerCol) ro.observe(playerCol);
+  }
+
+  function getScrollKey(chName = currentChapterName, filter = currentFilter) {
+    return `${chName}::${filter}`;
+  }
+
+  function getListScrollTop() {
+    if (window.innerWidth >= 960) {
+      return lectureList.scrollTop;
+    }
+    return window.scrollY || document.documentElement.scrollTop || 0;
+  }
+
+  function setListScrollTop(val) {
+    const target = Math.max(0, val || 0);
+    if (window.innerWidth >= 960) {
+      lectureList.scrollTop = target;
+      requestAnimationFrame(() => { lectureList.scrollTop = target; });
+    } else {
+      window.scrollTo(0, target);
+      requestAnimationFrame(() => { window.scrollTo(0, target); });
+    }
+  }
+
+  function scrollToElementInList(el) {
+    if (!el) return;
+    if (window.innerWidth >= 960) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      const rect = el.getBoundingClientRect();
+      const stickyBar = document.querySelector(".filters-sticky-wrap");
+      const offsetBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 460;
+      const targetY = window.scrollY + rect.top - offsetBottom - 16;
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+    }
+  }
+
+  autoplayToggle.checked = autoplayEnabled;
+  autoplayNextToggle.checked = autoplayNextEnabled;
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    return `${mins}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function showToast(text, durationMs = 1100) {
+    stageToast.textContent = text;
+    stageToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => stageToast.classList.remove("show"), durationMs);
+  }
+
+  function revealControlsTemporarily() {
+    playerStage.classList.add("controls-visible");
+    clearTimeout(controlsHideTimer);
+    controlsHideTimer = setTimeout(() => {
+      if (!ytSheetBackdrop.classList.contains("open")) {
+        playerStage.classList.remove("controls-visible");
+      }
+    }, 3000);
+  }
+
+  // Avatar Rendering & Image Compression
+  function getAvatarHtml(avatarObj) {
+    if (avatarObj && avatarObj.type === "custom" && avatarObj.dataUrl) {
+      return `<img src="${avatarObj.dataUrl}" alt="Profile">`;
+    }
+    const found = DEFAULT_AVATARS.find(a => a.id === (avatarObj?.id || "atom")) || DEFAULT_AVATARS[0];
+    return found.svg;
+  }
+
+  function compressImageToAvatar(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 128;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = () => reject(new Error("Invalid image file"));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("Could not read file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderAvatarGrid(containerEl, activeAvatarObj, onSelect) {
+    containerEl.innerHTML = "";
+    DEFAULT_AVATARS.forEach(av => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "avatar-choice" + (activeAvatarObj?.type === "default" && activeAvatarObj?.id === av.id ? " selected" : "");
+      btn.innerHTML = av.svg;
+      btn.onclick = () => onSelect({ type: "default", id: av.id, dataUrl: "" });
+      containerEl.appendChild(btn);
+    });
+  }
+
+  function updateHeaderAccountUI() {
+    if (currentSession && currentSession.username) {
+      accountBtn.classList.add("signed-in");
+      accountBtn.title = `@${currentSession.username} — Cloud Sync`;
+      accountBtn.innerHTML = `
+        <span class="header-avatar-wrap">${getAvatarHtml(currentSession.avatar)}</span>
+        <span class="cloud-badge-dot ${isCloudSyncing ? "syncing" : ""}" id="headerSyncDot"></span>
+      `;
+    } else {
+      accountBtn.classList.remove("signed-in");
+      accountBtn.title = "Sign In or Create Account";
+      accountBtn.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Sign In</span>
+      `;
+    }
+  }
+
+  // SHA-256 Password Hashing
+  async function hashPassword(password) {
+    const raw = `physics_vault_salt_2026::${password}`;
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  // Persist Progress Locally & Sync to Google Drive
+  function persistLocalProgress() {
+    localStorage.setItem(WATCHED_KEY, JSON.stringify(watched));
+    localStorage.setItem(STARRED_KEY, JSON.stringify(starred));
+    localStorage.setItem(VIDEO_POS_KEY, JSON.stringify(videoPositions));
+    localStorage.setItem(CHAPTER_LAST_KEY, JSON.stringify(chapterLastVideo));
+    if (lastActiveChapter) localStorage.setItem(LAST_CHAPTER_KEY, lastActiveChapter);
+    if (activeId) localStorage.setItem(LAST_ID_KEY, activeId);
+
+    if (currentSession && currentSession.username) {
+      const payload = buildAccountPayload();
+      localStorage.setItem(`neet_en_acct_${currentSession.username}`, JSON.stringify(payload));
+      scheduleCloudPush();
+    }
+  }
+
+  function buildAccountPayload() {
+    return {
+      username: currentSession.username,
+      passwordHash: currentSession.passwordHash,
+      avatar: currentSession.avatar || { type: "default", id: "atom", dataUrl: "" },
+      watched,
+      starred,
+      videoPositions,
+      chapterLastVideo,
+      lastActiveChapter,
+      lastActiveVideoId: activeId || "",
+      updatedAt: Date.now()
+    };
+  }
+
+  function setSyncIndicator(state, text) {
+    isCloudSyncing = state === "syncing";
+    const dot = document.getElementById("headerSyncDot");
+    if (dot) dot.classList.toggle("syncing", isCloudSyncing);
+    if (modalSyncDot) modalSyncDot.classList.toggle("syncing", isCloudSyncing);
+    if (modalSyncStatusText && text) modalSyncStatusText.textContent = text;
+  }
+
+  function scheduleCloudPush() {
+    if (!currentSession || !currentSession.username || !sessionApiKey) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => pushAccountToCloud(), 2200);
+  }
+
+  async function callAccountBackend(bodyObj) {
+    if (!sessionApiKey) {
+      lockVault("API key required.");
+      return null;
+    }
+
+    const signedBody = { ...bodyObj, key: sessionApiKey };
+
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?key=${encodeURIComponent(sessionApiKey)}`, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify(signedBody)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.error === "INVALID_API_KEY") {
+          lockVault("API key rejected by server. Please re-enter.");
+          return null;
+        }
+        if (data && (data.ok !== undefined || data.error)) return data;
+      }
+    } catch (e) {}
+
+    if (bodyObj.mode !== "save") {
+      const qs = new URLSearchParams({
+        key: sessionApiKey,
+        action: "auth",
+        mode: bodyObj.mode,
+        username: bodyObj.username,
+        passwordHash: bodyObj.passwordHash
+      }).toString();
+      const jsonpData = await fetchAppsScriptJsonp(`${APPS_SCRIPT_URL}?${qs}`);
+      if (jsonpData && jsonpData.error === "INVALID_API_KEY") {
+        lockVault("API key rejected by server. Please re-enter.");
+        return null;
+      }
+      return jsonpData;
+    }
+    return null;
+  }
+
+  async function pushAccountToCloud() {
+    if (!currentSession || !currentSession.username || !sessionApiKey) return;
+    setSyncIndicator("syncing", "Syncing progress to Drive...");
+    const payload = buildAccountPayload();
+    try {
+      const res = await callAccountBackend({
+        action: "auth",
+        mode: "save",
+        username: currentSession.username,
+        passwordHash: currentSession.passwordHash,
+        data: payload
+      });
+      if (res && res.ok) {
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setSyncIndicator("idle", `Synced to Drive • ${nowStr}`);
+      } else {
+        setSyncIndicator("idle", "Saved locally (Apps Script sync unavailable)");
+      }
+    } catch (err) {
+      setSyncIndicator("idle", "Saved locally (offline)");
+    }
+  }
+
+  function mergeAndApplyAccountState(remoteData, isFreshLogin = false) {
+    if (!remoteData) return;
+
+    watched = { ...watched, ...(remoteData.watched || {}) };
+    starred = { ...starred, ...(remoteData.starred || {}) };
+
+    const remotePositions = remoteData.videoPositions || {};
+    Object.keys(remotePositions).forEach(vidId => {
+      const rPos = remotePositions[vidId];
+      const lPos = videoPositions[vidId];
+      if (!lPos || (rPos.updatedAt || 0) >= (lPos.updatedAt || 0)) {
+        videoPositions[vidId] = rPos;
+      }
+    });
+
+    chapterLastVideo = { ...chapterLastVideo, ...(remoteData.chapterLastVideo || {}) };
+
+    if (remoteData.avatar) {
+      currentSession.avatar = remoteData.avatar;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      updateHeaderAccountUI();
+    }
+
+    if (isFreshLogin) {
+      if (remoteData.lastActiveChapter) lastActiveChapter = remoteData.lastActiveChapter;
+      if (remoteData.lastActiveVideoId) activeId = remoteData.lastActiveVideoId;
+    } else if (!activeId && remoteData.lastActiveVideoId) {
+      activeId = remoteData.lastActiveVideoId;
+      if (remoteData.lastActiveChapter) lastActiveChapter = remoteData.lastActiveChapter;
+    }
+
+    persistLocalProgress();
+    refreshChapterDropdownCounts();
+    updateStats();
+
+    if (chapters.length && activeId) {
+      jumpToSavedAccountPosition(isFreshLogin);
+    } else {
+      renderList(false);
+    }
+  }
+
+  function jumpToSavedAccountPosition(autoLoadVideo = true) {
+    let targetChIdx = -1;
+    let targetVid = null;
+
+    if (lastActiveChapter) {
+      const idx = chapters.findIndex(c => c.chapter === lastActiveChapter);
+      if (idx !== -1) {
+        const found = chapters[idx].videos.find(v => v.id === activeId);
+        if (found) {
+          targetChIdx = idx;
+          targetVid = found;
+        }
+      }
+    }
+
+    if (!targetVid) {
+      for (let i = 0; i < chapters.length; i++) {
+        const found = chapters[i].videos.find(v => v.id === activeId);
+        if (found) {
+          targetChIdx = i;
+          targetVid = found;
+          break;
+        }
+      }
+    }
+
+    if (targetVid && targetChIdx !== -1) {
+      chapterSelect.value = String(targetChIdx);
+      currentChapterName = chapters[targetChIdx].chapter;
+      renderList(true);
+      if (autoLoadVideo && (!currentVideoObj || currentVideoObj.id !== targetVid.id)) {
+        playVideo(targetVid, true);
+      }
+    }
+  }
+
+  // Account Modal Logic
+  function openAccountModal() {
+    if (!sessionApiKey) return;
+    authMsgBox.className = "auth-msg";
+    profileMsgBox.className = "auth-msg";
+    if (currentSession && currentSession.username) {
+      authLoggedOutView.style.display = "none";
+      authLoggedInView.style.display = "flex";
+      document.getElementById("accountModalTitle").textContent = "Your Profile & Sync";
+      profileUsernameDisplay.textContent = `@${currentSession.username}`;
+      profileAvatarDisplay.innerHTML = getAvatarHtml(currentSession.avatar);
+      renderAvatarGrid(profDefaultAvatarsGrid, currentSession.avatar, async (newAvatar) => {
+        currentSession.avatar = newAvatar;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        profileAvatarDisplay.innerHTML = getAvatarHtml(newAvatar);
+        updateHeaderAccountUI();
+        renderAvatarGrid(profDefaultAvatarsGrid, newAvatar, arguments.callee);
+        await pushAccountToCloud();
+        profileMsgBox.textContent = "Profile picture updated!";
+        profileMsgBox.className = "auth-msg ok";
+      });
+    } else {
+      authLoggedOutView.style.display = "flex";
+      authLoggedInView.style.display = "none";
+      document.getElementById("accountModalTitle").textContent = "Cloud Account";
+      regAvatarPreview.innerHTML = getAvatarHtml(selectedRegAvatar);
+      renderAvatarGrid(regDefaultAvatarsGrid, selectedRegAvatar, (newAvatar) => {
+        selectedRegAvatar = newAvatar;
+        regAvatarPreview.innerHTML = getAvatarHtml(newAvatar);
+        renderAvatarGrid(regDefaultAvatarsGrid, newAvatar, arguments.callee);
+      });
+    }
+    accountModalBackdrop.classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeAccountModal() {
+    accountModalBackdrop.classList.remove("open");
+    document.body.classList.remove("modal-open");
+  }
+
+  accountBtn.onclick = openAccountModal;
+  document.getElementById("closeAccountModalBtn").onclick = closeAccountModal;
+  accountModalBackdrop.onclick = (e) => {
+    if (e.target === accountModalBackdrop) closeAccountModal();
+  };
+
+  document.getElementById("authModeLoginBtn").onclick = () => {
+    authMode = "login";
+    document.getElementById("authModeLoginBtn").classList.add("active");
+    document.getElementById("authModeRegisterBtn").classList.remove("active");
+    registerAvatarSection.style.display = "none";
+    authSubmitBtn.textContent = "Sign In & Sync";
+    authMsgBox.className = "auth-msg";
+  };
+
+  document.getElementById("authModeRegisterBtn").onclick = () => {
+    authMode = "register";
+    document.getElementById("authModeRegisterBtn").classList.add("active");
+    document.getElementById("authModeLoginBtn").classList.remove("active");
+    registerAvatarSection.style.display = "flex";
+    authSubmitBtn.textContent = "Create Account & Sync";
+    authMsgBox.className = "auth-msg";
+  };
+
+  document.getElementById("togglePwVisBtn").onclick = () => {
+    authPasswordInput.type = authPasswordInput.type === "password" ? "text" : "password";
+  };
+
+  document.getElementById("regCustomAvatarInput").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToAvatar(file);
+      selectedRegAvatar = { type: "custom", id: "custom", dataUrl };
+      regAvatarPreview.innerHTML = getAvatarHtml(selectedRegAvatar);
+      renderAvatarGrid(regDefaultAvatarsGrid, selectedRegAvatar, () => {});
+    } catch (err) {
+      authMsgBox.textContent = "Could not process image.";
+      authMsgBox.className = "auth-msg error";
+    }
+  };
+
+  document.getElementById("profCustomAvatarInput").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !currentSession) return;
+    try {
+      const dataUrl = await compressImageToAvatar(file);
+      currentSession.avatar = { type: "custom", id: "custom", dataUrl };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      profileAvatarDisplay.innerHTML = getAvatarHtml(currentSession.avatar);
+      updateHeaderAccountUI();
+      await pushAccountToCloud();
+      profileMsgBox.textContent = "Personal profile photo saved!";
+      profileMsgBox.className = "auth-msg ok";
+    } catch (err) {
+      profileMsgBox.textContent = "Could not process photo.";
+      profileMsgBox.className = "auth-msg error";
+    }
+  };
+
+  authSubmitBtn.onclick = async () => {
+    const username = authUsernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+    const password = authPasswordInput.value;
+
+    if (username.length < 3) {
+      authMsgBox.textContent = "Username must be at least 3 characters (letters, numbers, _ or .).";
+      authMsgBox.className = "auth-msg error";
+      return;
+    }
+    if (password.length < 4) {
+      authMsgBox.textContent = "Password must be at least 4 characters.";
+      authMsgBox.className = "auth-msg error";
+      return;
+    }
+
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = authMode === "register" ? "Creating Account..." : "Signing In...";
+    authMsgBox.className = "auth-msg";
+
+    try {
+      const passwordHash = await hashPassword(password);
+      const localKey = `neet_en_acct_${username}`;
+      const localSaved = JSON.parse(localStorage.getItem(localKey) || "null");
+
+      if (authMode === "register") {
+        currentSession = {
+          username,
+          passwordHash,
+          avatar: selectedRegAvatar
+        };
+        const initialPayload = buildAccountPayload();
+        const cloudRes = await callAccountBackend({
+          action: "auth",
+          mode: "register",
+          username,
+          passwordHash,
+          data: initialPayload
+        });
+
+        if (!cloudRes) return;
+
+        if (cloudRes.error === "USERNAME_TAKEN") {
+          currentSession = null;
+          authMsgBox.textContent = "That username is already taken. Try signing in instead.";
+          authMsgBox.className = "auth-msg error";
+          return;
+        }
+
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        localStorage.setItem(localKey, JSON.stringify(initialPayload));
+        updateHeaderAccountUI();
+        closeAccountModal();
+        showToast(`Welcome, @${username}!`, 1800);
+      } else {
+        const cloudRes = await callAccountBackend({
+          action: "auth",
+          mode: "login",
+          username,
+          passwordHash
+        });
+
+        if (!cloudRes) return;
+
+        if (cloudRes.error === "INVALID_CREDENTIALS") {
+          authMsgBox.textContent = "Incorrect username or password.";
+          authMsgBox.className = "auth-msg error";
+          return;
+        }
+
+        let accountData = null;
+        if (cloudRes.ok && cloudRes.data) {
+          accountData = cloudRes.data;
+        } else if (localSaved) {
+          if (localSaved.passwordHash !== passwordHash) {
+            authMsgBox.textContent = "Incorrect username or password.";
+            authMsgBox.className = "auth-msg error";
+            return;
+          }
+          accountData = localSaved;
+        } else {
+          authMsgBox.textContent = "Account not found. Switch to Create Account first.";
+          authMsgBox.className = "auth-msg error";
+          return;
+        }
+
+        currentSession = {
+          username,
+          passwordHash,
+          avatar: accountData.avatar || { type: "default", id: "atom", dataUrl: "" }
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        updateHeaderAccountUI();
+        closeAccountModal();
+        mergeAndApplyAccountState(accountData, true);
+        showToast(`Signed in as @${username}`, 1800);
+      }
+    } catch (err) {
+      authMsgBox.textContent = `Auth error: ${err.message}`;
+      authMsgBox.className = "auth-msg error";
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = authMode === "register" ? "Create Account & Sync" : "Sign In & Sync";
+    }
+  };
+
+  document.getElementById("forceCloudSyncBtn").onclick = async () => {
+    await pushAccountToCloud();
+    profileMsgBox.textContent = "Sync complete!";
+    profileMsgBox.className = "auth-msg ok";
+  };
+
+  document.getElementById("signOutBtn").onclick = () => {
+    currentSession = null;
+    localStorage.removeItem(SESSION_KEY);
+    updateHeaderAccountUI();
+    closeAccountModal();
+    showToast("Signed out");
+  };
+
+  updateHeaderAccountUI();
+
+  // YouTube Settings & Speed Sheet Logic
+  function updateSliderFill(val) {
+    const min = 0.25;
+    const max = 3.0;
+    const pct = ((val - min) / (max - min)) * 100;
+    speedSlider.style.background = `linear-gradient(to right, #0f0f0f ${pct}%, #d4d4d8 ${pct}%)`;
+  }
+
+  function setPlaybackSpeed(rate) {
+    const clamped = Math.min(3.0, Math.max(0.25, Math.round(rate * 100) / 100));
+    savedSpeed = clamped;
+    localStorage.setItem(SPEED_KEY, String(clamped));
+    videoEl.playbackRate = clamped;
+
+    const label = `${clamped.toFixed(2)}x`;
+    speedBigReadout.textContent = label;
+    settingsSpeedValue.textContent = Math.abs(clamped - 1) < 0.005 ? "Normal" : label;
+    speedSlider.value = String(clamped);
+    updateSliderFill(clamped);
+
+    document.querySelectorAll(".yt-speed-pill").forEach(btn => {
+      const optVal = parseFloat(btn.dataset.speed);
+      btn.classList.toggle("active", Math.abs(optVal - clamped) < 0.005);
+    });
+  }
+
+  setPlaybackSpeed(savedSpeed);
+
+  function openSettingsSheet() {
+    ytSettingsView.style.display = "block";
+    ytSpeedView.classList.remove("active");
+    ytSheetBackdrop.classList.add("open");
+    clearTimeout(controlsHideTimer);
+  }
+
+  function openSpeedSheet() {
+    ytSettingsView.style.display = "none";
+    ytSpeedView.classList.add("active");
+    updateSliderFill(savedSpeed);
+  }
+
+  function closeYtSheet() {
+    ytSheetBackdrop.classList.remove("open");
+    revealControlsTemporarily();
+  }
+
+  settingsBtn.onclick = (e) => {
+    e.stopPropagation();
+    openSettingsSheet();
+  };
+
+  document.getElementById("openSpeedSheetBtn").onclick = (e) => {
+    e.stopPropagation();
+    openSpeedSheet();
+  };
+
+  ytSheetBackdrop.onclick = (e) => {
+    if (e.target === ytSheetBackdrop) closeYtSheet();
+  };
+
+  speedSlider.oninput = () => setPlaybackSpeed(parseFloat(speedSlider.value));
+
+  document.getElementById("speedMinusBtn").onclick = (e) => {
+    e.stopPropagation();
+    setPlaybackSpeed(savedSpeed - 0.05);
+  };
+
+  document.getElementById("speedPlusBtn").onclick = (e) => {
+    e.stopPropagation();
+    setPlaybackSpeed(savedSpeed + 0.05);
+  };
+
+  document.querySelectorAll(".yt-speed-pill").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      setPlaybackSpeed(parseFloat(btn.dataset.speed));
+    };
+  });
+
+  // Native Fullscreen + Horizontal (Landscape) Lock
+  function isInFullscreen() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      playerStage.classList.contains("is-fullscreen")
+    );
+  }
+
+  function updateFullscreenIcon(active) {
+    if (active) {
+      fsIcon.innerHTML = `
+        <polyline points="4 14 10 14 10 20"/>
+        <polyline points="20 10 14 10 14 4"/>
+        <line x1="14" y1="10" x2="21" y2="3"/>
+        <line x1="3" y1="21" x2="10" y2="14"/>
+      `;
+    } else {
+      fsIcon.innerHTML = `
+        <polyline points="15 3 21 3 21 9"/>
+        <polyline points="9 21 3 21 3 15"/>
+        <line x1="21" y1="3" x2="14" y2="10"/>
+        <line x1="3" y1="21" x2="10" y2="14"/>
+      `;
+    }
+  }
+
+  async function enterFullscreen() {
+    try {
+      if (playerStage.requestFullscreen) {
+        await playerStage.requestFullscreen();
+      } else if (playerStage.webkitRequestFullscreen) {
+        await playerStage.webkitRequestFullscreen();
+      }
+    } catch (err) {}
+
+    playerStage.classList.add("is-fullscreen");
+    document.body.classList.add("fs-lock");
+    updateFullscreenIcon(true);
+    revealControlsTemporarily();
+
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (err) {}
+  }
+
+  async function exitFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.webkitFullscreenElement) {
+        await document.webkitExitFullscreen();
+      }
+    } catch (err) {}
+
+    playerStage.classList.remove("is-fullscreen");
+    document.body.classList.remove("fs-lock");
+    updateFullscreenIcon(false);
+    syncStickyOffsets();
+
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch (err) {}
+
+    revealControlsTemporarily();
+  }
+
+  function toggleFullscreen() {
+    if (isInFullscreen()) exitFullscreen();
+    else enterFullscreen();
+  }
+
+  function handleFullscreenChange() {
+    const fsActive = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    playerStage.classList.toggle("is-fullscreen", fsActive);
+    document.body.classList.toggle("fs-lock", fsActive);
+    updateFullscreenIcon(fsActive);
+
+    if (fsActive) {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+      revealControlsTemporarily();
+    } else {
+      syncStickyOffsets();
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+    }
+  }
+
+  document.addEventListener("fullscreenchange", handleFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+
+  document.getElementById("fullscreenBtn").onclick = (e) => {
+    e.stopPropagation();
+    toggleFullscreen();
+  };
+
+  document.getElementById("exitFsBtn").onclick = (e) => {
+    e.stopPropagation();
+    exitFullscreen();
+  };
+
+  // Double-Tap (Mobile) & Double-Click (PC) Fullscreen + Single-Tap Controls
+  let lastTouchTime = 0;
+  let lastTouchX = 0;
+  let lastTouchY = 0;
+  let singleTapTimer = null;
+  let clickTimer = null;
+  let isTouchInteraction = false;
+
+  gestureLayer.addEventListener("touchend", (e) => {
+    isTouchInteraction = true;
+    const touch = e.changedTouches[0];
+    const now = Date.now();
+    const dt = now - lastTouchTime;
+    const dist = Math.hypot(touch.clientX - lastTouchX, touch.clientY - lastTouchY);
+
+    if (dt > 0 && dt < 350 && dist < 60) {
+      e.preventDefault();
+      clearTimeout(singleTapTimer);
+      lastTouchTime = 0;
+      toggleFullscreen();
+      return;
+    }
+
+    lastTouchTime = now;
+    lastTouchX = touch.clientX;
+    lastTouchY = touch.clientY;
+
+    clearTimeout(singleTapTimer);
+    singleTapTimer = setTimeout(() => {
+      if (playerStage.classList.contains("controls-visible")) {
+        playerStage.classList.remove("controls-visible");
+      } else {
+        revealControlsTemporarily();
+      }
+    }, 260);
+  });
+
+  gestureLayer.addEventListener("click", () => {
+    if (isTouchInteraction) {
+      isTouchInteraction = false;
+      return;
+    }
+    if (clickTimer) {
+      clearTimeout(clickTimer);
+      clickTimer = null;
+      toggleFullscreen();
+    } else {
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        togglePlayPause();
+      }, 230);
+    }
+  });
+
+  // Play / Pause / Seek / Volume
+  const PLAY_SVG_PATH = `<path d="M8 5v14l11-7z"/>`;
+  const PAUSE_SVG_PATH = `<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>`;
+
+  function togglePlayPause() {
+    if (!videoEl.src) return;
+    if (videoEl.paused) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }
+
+  centerPlayBtn.addEventListener("touchend", (e) => {
+    const touch = e.changedTouches[0];
+    lastTouchTime = Date.now();
+    lastTouchX = touch.clientX;
+    lastTouchY = touch.clientY;
+  });
+
+  centerPlayBtn.onclick = (e) => {
+    e.stopPropagation();
+    togglePlayPause();
+  };
+
+  playPauseBtn.onclick = (e) => {
+    e.stopPropagation();
+    togglePlayPause();
+  };
+
+  document.getElementById("rewindBtn").onclick = (e) => {
+    e.stopPropagation();
+    if (!isFinite(videoEl.duration)) return;
+    videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+    recordCurrentPlaybackPosition(true);
+    showToast("-10s");
+  };
+
+  document.getElementById("forwardBtn").onclick = (e) => {
+    e.stopPropagation();
+    if (!isFinite(videoEl.duration)) return;
+    videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 10);
+    recordCurrentPlaybackPosition(true);
+    showToast("+10s");
+  };
+
+  muteBtn.onclick = (e) => {
+    e.stopPropagation();
+    videoEl.muted = !videoEl.muted;
+    if (videoEl.muted) {
+      muteIcon.innerHTML = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      `;
+    } else {
+      muteIcon.innerHTML = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      `;
+    }
+  };
+
+  seekInput.oninput = () => {
+    if (!isFinite(videoEl.duration)) return;
+    const pct = seekInput.value / 1000;
+    const pctStr = `${pct * 100}%`;
+    seekFill.style.width = pctStr;
+    seekThumb.style.left = pctStr;
+    videoEl.currentTime = pct * videoEl.duration;
+  };
+
+  seekInput.onchange = () => recordCurrentPlaybackPosition(true);
+
+  // Record Exact Playback Timestamp
+  function recordCurrentPlaybackPosition(forceCloudSync = false) {
+    if (!currentVideoObj || !isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+    const t = videoEl.currentTime;
+    const d = videoEl.duration;
+    if (t < 3) return;
+
+    if (t >= d - 15) {
+      delete videoPositions[currentVideoObj.id];
+    } else {
+      videoPositions[currentVideoObj.id] = {
+        time: Math.floor(t),
+        duration: Math.floor(d),
+        updatedAt: Date.now()
+      };
+    }
+
+    localStorage.setItem(VIDEO_POS_KEY, JSON.stringify(videoPositions));
+    if (currentSession && currentSession.username) {
+      localStorage.setItem(`neet_en_acct_${currentSession.username}`, JSON.stringify(buildAccountPayload()));
+      if (forceCloudSync) scheduleCloudPush();
+    }
+  }
+
+  // HTML5 Video Events
+  videoEl.addEventListener("loadedmetadata", () => {
+    playerStage.classList.add("has-video");
+    videoEl.playbackRate = savedSpeed;
+
+    if (pendingResumeSeekTime !== null && isFinite(videoEl.duration) && pendingResumeSeekTime < videoEl.duration - 10) {
+      videoEl.currentTime = pendingResumeSeekTime;
+      showToast(`Resumed at ${formatTime(pendingResumeSeekTime)}`, 1600);
+    }
+    pendingResumeSeekTime = null;
+
+    timeDisplay.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
+    hideStageOverlay();
+    if (autoplayEnabled) {
+      videoEl.play().catch(() => {
+        playerStage.classList.add("paused");
+        revealControlsTemporarily();
+      });
+    } else {
+      playerStage.classList.add("paused");
+      revealControlsTemporarily();
+    }
+  });
+
+  videoEl.addEventListener("play", () => {
+    videoEl.playbackRate = savedSpeed;
+    playerStage.classList.remove("paused");
+    playPauseIcon.innerHTML = PAUSE_SVG_PATH;
+    hideStageOverlay();
+    revealControlsTemporarily();
+  });
+
+  videoEl.addEventListener("pause", () => {
+    playerStage.classList.add("paused");
+    playPauseIcon.innerHTML = PLAY_SVG_PATH;
+    revealControlsTemporarily();
+    recordCurrentPlaybackPosition(true);
+  });
+
+  videoEl.addEventListener("timeupdate", () => {
+    if (!isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+    const pct = (videoEl.currentTime / videoEl.duration) * 100;
+    const pctStr = `${pct}%`;
+    seekFill.style.width = pctStr;
+    seekThumb.style.left = pctStr;
+    seekInput.value = Math.round((videoEl.currentTime / videoEl.duration) * 1000);
+    timeDisplay.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
+
+    const now = Date.now();
+    if (now - lastPositionSaveAt > 5000) {
+      lastPositionSaveAt = now;
+      recordCurrentPlaybackPosition(now % 20000 < 5000);
+    }
+  });
+
+  window.addEventListener("pagehide", () => recordCurrentPlaybackPosition(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") recordCurrentPlaybackPosition(true);
+  });
+
+  videoEl.addEventListener("progress", () => {
+    if (!isFinite(videoEl.duration) || videoEl.duration <= 0 || !videoEl.buffered.length) return;
+    const end = videoEl.buffered.end(videoEl.buffered.length - 1);
+    seekBuffer.style.width = `${Math.min(100, (end / videoEl.duration) * 100)}%`;
+  });
+
+  videoEl.addEventListener("error", () => {
+    if (!currentVideoObj) return;
+    playerStage.classList.remove("has-video");
+    stageOverlay.innerHTML = `
+      <div style="font-weight:600;color:#f87171;font-size:0.96rem;">Stream Interrupted</div>
+      <div style="font-size:0.84rem;max-width:340px;">Could not load this lecture. Make sure your Google Drive folder is shared as 'Anyone with the link' (Viewer).</div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="pill-btn accent" id="retryStreamBtn">Retry Lecture</button>
+        <button class="pill-btn" id="reenterKeyStreamBtn">Change API Key</button>
+      </div>
+    `;
+    stageOverlay.style.display = "flex";
+    playerStage.classList.add("overlay-open");
+    document.getElementById("retryStreamBtn").onclick = () => playVideo(currentVideoObj, false);
+    document.getElementById("reenterKeyStreamBtn").onclick = () => lockVault("Enter a valid Google Drive API key.");
+  });
+
+  function hideStageOverlay() {
+    stageOverlay.style.display = "none";
+    playerStage.classList.remove("overlay-open");
+  }
+
+  function showLoadingOverlay(titleText) {
+    stageOverlay.innerHTML = `
+      <div class="spinner"></div>
+      <div style="font-weight:600;color:var(--text);font-size:0.94rem;">Loading Lecture...</div>
+      <div style="font-size:0.82rem;max-width:340px;">${titleText}</div>
+    `;
+    stageOverlay.style.display = "flex";
+    playerStage.classList.add("overlay-open");
+  }
+
+  // Autoplay Next Logic
+  function cancelUpnext() {
+    clearInterval(upnextInterval);
+    upnextInterval = null;
+    upnextOverlay.classList.remove("show");
+  }
+
+  document.getElementById("cancelUpnextBtn").onclick = cancelUpnext;
+
+  function getNextLecture() {
+    const visible = getFilteredVideos();
+    const idx = visible.findIndex(v => v.id === activeId);
+    if (idx !== -1 && idx + 1 < visible.length) return visible[idx + 1];
+
+    const chIdx = parseInt(chapterSelect.value || "0", 10);
+    const fullList = chapters[chIdx]?.videos || [];
+    const fullIdx = fullList.findIndex(v => v.id === activeId);
+    if (fullIdx !== -1 && fullIdx + 1 < fullList.length) return fullList[fullIdx + 1];
+    return null;
+  }
+
+  videoEl.addEventListener("ended", () => {
+    if (activeId) {
+      watched[activeId] = true;
+      delete videoPositions[activeId];
+    }
+
+    const nextVid = getNextLecture();
+    if (nextVid) {
+      activeId = nextVid.id;
+      const chName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || currentChapterName;
+      if (chName) {
+        chapterLastVideo[chName] = nextVid.id;
+        lastActiveChapter = chName;
+      }
+    }
+
+    persistLocalProgress();
+    refreshChapterDropdownCounts();
+    updateStats();
+    renderList(false);
+
+    if (!autoplayNextEnabled) return;
+    if (!nextVid) {
+      showToast("Chapter Completed");
+      return;
+    }
+
+    let secondsLeft = 3;
+    upnextTitle.textContent = nextVid.title;
+    upnextTimerText.textContent = `Playing in ${secondsLeft}s...`;
+    upnextOverlay.classList.add("show");
+
+    document.getElementById("playUpnextNowBtn").onclick = () => {
+      cancelUpnext();
+      playVideo(nextVid, true);
+    };
+
+    clearInterval(upnextInterval);
+    upnextInterval = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        cancelUpnext();
+        playVideo(nextVid, true);
+      } else {
+        upnextTimerText.textContent = `Playing in ${secondsLeft}s...`;
+      }
+    }, 1000);
+  });
+
+  // Autoplay Toggles
+  autoplayToggle.onchange = () => {
+    autoplayEnabled = autoplayToggle.checked;
+    localStorage.setItem(AUTOPLAY_KEY, String(autoplayEnabled));
+  };
+
+  autoplayNextToggle.onchange = () => {
+    autoplayNextEnabled = autoplayNextToggle.checked;
+    localStorage.setItem(AUTOPLAY_NEXT_KEY, String(autoplayNextEnabled));
+    if (!autoplayNextEnabled) cancelUpnext();
+  };
+
+  // Playlist & Data Functions
+  function naturalSort(a, b) {
+    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" });
+  }
+
+  function updateStats() {
+    let total = 0;
+    let done = 0;
+    chapters.forEach(ch => {
+      ch.videos.forEach(v => {
+        total++;
+        if (watched[v.id]) done++;
+      });
+    });
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    progressFill.style.width = `${pct}%`;
+    progressCount.textContent = `${done}/${total}`;
+    progressPct.textContent = ` (${pct}%)`;
+  }
+
+  function refreshChapterDropdownCounts() {
+    const prevIdx = chapterSelect.value || "0";
+    chapterSelect.innerHTML = "";
+    chapters.forEach((ch, idx) => {
+      const doneInCh = ch.videos.filter(v => watched[v.id]).length;
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${ch.chapter} (${doneInCh}/${ch.videos.length})`;
+      chapterSelect.appendChild(opt);
+    });
+    if (chapters[prevIdx]) chapterSelect.value = prevIdx;
+  }
+
+  function getFilteredVideos() {
+    const chIdx = parseInt(chapterSelect.value || "0", 10);
+    const q = searchInput.value.toLowerCase().trim();
+    const list = chapters[chIdx]?.videos || [];
+    return list.filter(v => {
+      if (q && !v.title.toLowerCase().includes(q)) return false;
+      if (currentFilter === "unwatched" && watched[v.id]) return false;
+      if (currentFilter === "starred" && !starred[v.id]) return false;
+      return true;
+    });
+  }
+
+  function playVideo(vid, scrollIntoView = false) {
+    if (!sessionApiKey) {
+      lockVault("Enter your API key to stream lectures.");
+      return;
+    }
+
+    recordCurrentPlaybackPosition(false);
+    cancelUpnext();
+    closeYtSheet();
+    currentVideoObj = vid;
+    activeId = vid.id;
+
+    const chName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || currentChapterName;
+    if (chName) {
+      chapterLastVideo[chName] = vid.id;
+      lastActiveChapter = chName;
+    }
+
+    const savedPos = videoPositions[vid.id];
+    pendingResumeSeekTime = (savedPos && savedPos.time > 5) ? savedPos.time : null;
+
+    persistLocalProgress();
+    nowPlaying.textContent = vid.title;
+    fsVideoTitle.textContent = vid.title;
+
+    renderList(scrollIntoView);
+
+    playerStage.classList.remove("has-video");
+    seekFill.style.width = "0%";
+    seekThumb.style.left = "0%";
+    seekBuffer.style.width = "0%";
+    seekInput.value = 0;
+    timeDisplay.textContent = "0:00 / 0:00";
+
+    showLoadingOverlay(vid.title);
+    videoEl.src = `https://www.googleapis.com/drive/v3/files/${vid.drive_id}?alt=media&key=${encodeURIComponent(sessionApiKey)}`;
+    videoEl.load();
+  }
+
+  function playAdjacent(step) {
+    const visible = getFilteredVideos();
+    if (!visible.length) return;
+    const idx = visible.findIndex(v => v.id === activeId);
+    const nextIdx = idx === -1 ? 0 : Math.min(Math.max(idx + step, 0), visible.length - 1);
+    playVideo(visible[nextIdx], true);
+  }
+
+  function renderList(scrollActive = false, preserveScrollTop = null, targetVideoIdForScroll = null) {
+    const targetScroll = preserveScrollTop !== null ? preserveScrollTop : getListScrollTop();
+    const visible = getFilteredVideos();
+    lectureList.innerHTML = "";
+
+    if (!visible.length) {
+      lectureList.innerHTML = `<div class="status-msg">No lectures match this filter.</div>`;
+      if (!scrollActive) setListScrollTop(targetScroll);
+      return;
+    }
+
+    let activeEl = null;
+    const scrollTargetId = targetVideoIdForScroll || activeId;
+
+    visible.forEach(vid => {
+      const row = document.createElement("div");
+      const isWatched = !!watched[vid.id];
+      const isStarred = !!starred[vid.id];
+      const isActive = activeId === vid.id;
+      const savedPos = videoPositions[vid.id];
+
+      row.className = "lecture-item" + (isWatched ? " watched" : "") + (isActive ? " active" : "");
+
+      const checkWrap = document.createElement("label");
+      checkWrap.className = "check-wrap";
+      checkWrap.onclick = (e) => e.stopPropagation();
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "watch-cb";
+      cb.checked = isWatched;
+      cb.onchange = () => {
+        watched[vid.id] = cb.checked;
+        if (cb.checked) delete videoPositions[vid.id];
+        persistLocalProgress();
+        refreshChapterDropdownCounts();
+        updateStats();
+        renderList(false);
+      };
+      checkWrap.appendChild(cb);
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "title-wrap";
+
+      const span = document.createElement("span");
+      span.className = "title";
+      span.textContent = vid.title;
+      titleWrap.appendChild(span);
+
+      if (!isWatched && savedPos && savedPos.time > 10) {
+        const chip = document.createElement("div");
+        chip.className = "resume-chip";
+        chip.textContent = `Paused at ${formatTime(savedPos.time)}`;
+        titleWrap.appendChild(chip);
+      }
+
+      const starBtn = document.createElement("button");
+      starBtn.className = "star-btn" + (isStarred ? " starred" : "");
+      starBtn.title = isStarred ? "Remove star" : "Star for revision";
+      starBtn.textContent = isStarred ? "★" : "☆";
+      starBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (starred[vid.id]) delete starred[vid.id];
+        else starred[vid.id] = true;
+        persistLocalProgress();
+        renderList(false);
+      };
+
+      row.append(checkWrap, titleWrap, starBtn);
+      row.onclick = () => playVideo(vid, false);
+      lectureList.appendChild(row);
+
+      if (vid.id === scrollTargetId) activeEl = row;
+    });
+
+    if (scrollActive && activeEl) {
+      scrollToElementInList(activeEl);
+    } else {
+      setListScrollTop(targetScroll);
+    }
+  }
+
+  function applyVaultData(data) {
+    chapters = (data.chapters || [])
+      .map(ch => ({
+        chapter: ch.chapter,
+        videos: [...(ch.videos || [])].sort(naturalSort)
+      }))
+      .sort((a, b) => a.chapter.localeCompare(b.chapter));
+
+    refreshChapterDropdownCounts();
+    currentChapterName = chapters[parseInt(chapterSelect.value || "0", 10)]?.chapter || "";
+    updateStats();
+    renderList(false);
+
+    if (activeId && !currentVideoObj) {
+      let targetChIdx = -1;
+      let foundVid = null;
+
+      if (lastActiveChapter) {
+        const idx = chapters.findIndex(c => c.chapter === lastActiveChapter);
+        if (idx !== -1) {
+          const found = chapters[idx].videos.find(v => v.id === activeId);
+          if (found) {
+            targetChIdx = idx;
+            foundVid = found;
+          }
+        }
+      }
+
+      if (!foundVid) {
+        for (let cIdx = 0; cIdx < chapters.length; cIdx++) {
+          const found = chapters[cIdx].videos.find(v => v.id === activeId);
+          if (found) {
+            targetChIdx = cIdx;
+            foundVid = found;
+            break;
+          }
+        }
+      }
+
+      if (foundVid && targetChIdx !== -1) {
+        chapterSelect.value = String(targetChIdx);
+        currentChapterName = chapters[targetChIdx].chapter;
+        renderList(true);
+        nowPlaying.textContent = foundVid.title;
+        fsVideoTitle.textContent = foundVid.title;
+
+        const savedPos = videoPositions[foundVid.id];
+        const timeSuffix = (savedPos && savedPos.time > 10) ? ` @ ${formatTime(savedPos.time)}` : "";
+
+        if (currentSession && currentSession.username) {
+          playVideo(foundVid, true);
+        } else {
+          resumeLastBtn.style.display = "inline-flex";
+          resumeLastBtn.textContent = `Resume: ${foundVid.title.slice(0, 24)}${foundVid.title.length > 24 ? "..." : ""}${timeSuffix}`;
+          resumeLastBtn.onclick = () => playVideo(foundVid, true);
+        }
+      }
+    }
+  }
+
+  function fetchAppsScriptJsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cbName = "__neetVaultCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("Sync timed out"));
+      }, 30000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = (payload) => {
+        cleanup();
+        resolve(payload);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error("Apps Script endpoint rejected or returned non-JS"));
+      };
+
+      const sep = url.includes("?") ? "&" : "?";
+      script.src = `${url}${sep}callback=${cbName}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function fetchVaultPayload(forceRefresh) {
+    const qs = new URLSearchParams({ key: sessionApiKey });
+    if (forceRefresh) qs.set("refresh", "1");
+    const url = `${APPS_SCRIPT_URL}?${qs.toString()}`;
+
+    try {
+      const res = await fetch(url, { redirect: "follow" });
+      if (res.ok) return await res.json();
+    } catch (e) {}
+    return await fetchAppsScriptJsonp(url);
+  }
+
+  async function loadFromDrive(forceRefresh = false) {
+    if (!sessionApiKey) {
+      lockVault();
+      return;
+    }
+
+    if (currentSession && currentSession.username) {
+      const localAcct = JSON.parse(localStorage.getItem(`neet_en_acct_${currentSession.username}`) || "null");
+      if (localAcct) mergeAndApplyAccountState(localAcct, false);
+    }
+
+    const cachedRaw = localStorage.getItem(CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        applyVaultData(JSON.parse(cachedRaw));
+      } catch (e) {}
+    }
+
+    syncBtnLabel.textContent = "Syncing...";
+    syncBtn.disabled = true;
+
+    try {
+      const data = await fetchVaultPayload(forceRefresh);
+      if (data.error === "INVALID_API_KEY") {
+        lockVault("API key was rejected by Apps Script. Please enter the current key.");
+        return;
+      }
+      if (data.error) {
+        if (!chapters.length) lectureList.innerHTML = `<div class="status-msg">${data.error}</div>`;
+        return;
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      applyVaultData(data);
+
+      if (currentSession && currentSession.username) {
+        const cloudRes = await callAccountBackend({
+          action: "auth",
+          mode: "login",
+          username: currentSession.username,
+          passwordHash: currentSession.passwordHash
+        });
+        if (cloudRes && cloudRes.ok && cloudRes.data) {
+          mergeAndApplyAccountState(cloudRes.data, false);
+        }
+      }
+    } catch (err) {
+      if (!chapters.length) {
+        lectureList.innerHTML = `<div class="status-msg">Could not reach Drive (${err.message}). Tap <b>Sync</b> to retry.</div>`;
+      }
+    } finally {
+      syncBtnLabel.textContent = "Sync";
+      syncBtn.disabled = false;
+    }
+  }
+
+  // Filter Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      const nextFilter = btn.dataset.filter;
+      if (nextFilter === currentFilter) return;
+      scrollMemory[getScrollKey(currentChapterName, currentFilter)] = getListScrollTop();
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = nextFilter;
+      const savedScroll = scrollMemory[getScrollKey(currentChapterName, nextFilter)] || 0;
+      renderList(false, savedScroll);
+    };
+  });
+
+  // Material / Chapter Switcher
+  chapterSelect.onchange = () => {
+    scrollMemory[getScrollKey(currentChapterName, currentFilter)] = getListScrollTop();
+
+    const newIdx = parseInt(chapterSelect.value || "0", 10);
+    const nextChapterObj = chapters[newIdx];
+    currentChapterName = nextChapterObj ? nextChapterObj.chapter : "";
+
+    const savedScroll = scrollMemory[getScrollKey(currentChapterName, currentFilter)];
+    if (savedScroll !== undefined) {
+      renderList(false, savedScroll);
+    } else {
+      const rememberedVidId = chapterLastVideo[currentChapterName] || activeId;
+      const hasRememberedInChapter = rememberedVidId && nextChapterObj?.videos.some(v => v.id === rememberedVidId);
+      if (hasRememberedInChapter) {
+        renderList(true, 0, rememberedVidId);
+      } else {
+        renderList(false, 0);
+      }
+    }
+  };
+
+  document.getElementById("theaterBtn").onclick = () => {
+    mainGrid.classList.toggle("theater");
+  };
+
+  // Keyboard Shortcuts on PC
+  document.addEventListener("keydown", (e) => {
+    if (!sessionApiKey) return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.key === "Escape" && accountModalBackdrop.classList.contains("open")) {
+      e.preventDefault();
+      closeAccountModal();
+      return;
+    }
+    if (e.key === "Escape" && isInFullscreen()) { e.preventDefault(); exitFullscreen(); }
+    if (e.code === "Space" || e.key.toLowerCase() === "k") { e.preventDefault(); togglePlayPause(); }
+    if (e.key.toLowerCase() === "f") { e.preventDefault(); toggleFullscreen(); }
+    if (!e.altKey && e.key === "ArrowLeft" && isFinite(videoEl.duration)) {
+      e.preventDefault();
+      videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+      recordCurrentPlaybackPosition(true);
+      showToast("-10s");
+    }
+    if (!e.altKey && e.key === "ArrowRight" && isFinite(videoEl.duration)) {
+      e.preventDefault();
+      videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 10);
+      recordCurrentPlaybackPosition(true);
+      showToast("+10s");
+    }
+    if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); playAdjacent(-1); }
+    if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); playAdjacent(1); }
+  });
+
+  searchInput.oninput = () => renderList(false, 0);
+  syncBtn.onclick = () => loadFromDrive(true);
+  document.getElementById("prevBtn").onclick = () => playAdjacent(-1);
+  document.getElementById("nextBtn").onclick = () => playAdjacent(1);
+
+  // Boot Gate Check: Only unlock if this browser session already verified a key
+  if (sessionApiKey) {
+    unlockVaultWithKey(sessionApiKey);
+  } else {
+    lockVault();
+  }
+</script>
+</body>
+</html>
